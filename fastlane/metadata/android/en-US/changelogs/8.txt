@@ -1,0 +1,10 @@
+v4.2.0 (version code 8)
+
+New:
+- 100% offline capability: map tiles, place search and coordinate input now work entirely without network coverage
+- Offline map tiles: download OpenStreetMap tiles for an area in advance (zoom levels 11-13) and use them on the slopes or in tunnels without mobile data
+- Coordinate input without geocoding: entries like "47.1234, 11.5678", "47.1234 11.5678", "47,1234; 11,5678" or "geo:47.1234,11.5678" are recognized directly - no Nominatim request required
+- Offline coordinate label: saved targets display their coordinates even without reverse geocoding
+- New offline unit tests (16+ pure JVM tests) for tile math and coordinate parsing
+
+Still: 100% local, no account, no telemetry, GNU AGPL-3.0-or-later.

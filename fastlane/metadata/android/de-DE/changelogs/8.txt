@@ -1,0 +1,10 @@
+v4.2.0 (Version Code 8)
+
+Neu:
+- 100 % Offline-Fähigkeit: Kartenkacheln, Ortssuche und Koordinaten-Eingabe funktionieren jetzt komplett ohne Netzempfang
+- Offline-Kartenkacheln: Ladet OpenStreetMap-Kacheln für ein Gebiet vorab herunter (Zoom-Stufen 11–13) und nutzt sie auf der Piste oder im Tunnel ohne mobile Daten
+- Koordinaten-Eingabe ohne Geocoding: Eingabe wie "47.1234, 11.5678", "47.1234 11.5678", "47,1234; 11,5678" oder "geo:47.1234,11.5678" wird direkt erkannt — ganz ohne Nominatim-Anfrage
+- Offline-Koordinaten-Label: Gespeicherte Ziele zeigen ihre Koordinaten auch ohne Reverse-Geocoding an
+- Neue Offline-Unit-Tests (über 16 reine JVM-Tests) für Kachel-Mathematik und Koordinaten-Parsing
+
+Weiterhin: 100 % lokal, kein Account, keine Telemetrie, GNU AGPL-3.0-or-later.

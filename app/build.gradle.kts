@@ -37,8 +37,8 @@ android {
         applicationId = "app.waywake"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "4.1.0"
+        versionCode = 8
+        versionName = "4.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

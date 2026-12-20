@@ -51,6 +51,7 @@ import app.waywake.data.FlavorUpdateInstaller
 import app.waywake.data.GeoLinkParser
 import app.waywake.data.LocationFetcher
 import app.waywake.data.NominatimGeocoder
+import app.waywake.data.OfflineTileMath
 import app.waywake.data.OverpassSkiFetcher
 import app.waywake.data.UpdateCheckResult
 import app.waywake.data.UpdateRelease
@@ -117,6 +118,12 @@ class MainActivity : ComponentActivity() {
     private var updateStatusText by mutableStateOf<String?>(null)
     private var isCheckingUpdate by mutableStateOf(false)
     private var pendingUpdateRelease by mutableStateOf<UpdateRelease?>(null)
+
+    // Offline-Karten (Datenlayer: WayWakeApp.networkMonitor / offlineMapManager)
+    private var offlineCacheBytes by mutableStateOf(0L)
+    private var isDownloadingOfflineMaps by mutableStateOf(false)
+    private var offlineDownloadProgress by mutableStateOf<String?>(null)
+    private var isDownloadingResortMap by mutableStateOf(false)
 
     private val foregroundLocationLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -233,6 +240,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         refreshPermissionsAndSync()
         refreshCurrentLocation()
+        NominatimGeocoder.initCache(filesDir)
+        refreshOfflineCacheBytes()
 
         val repo = WayWakeApp.from(this).repository
 
@@ -247,6 +256,7 @@ class MainActivity : ComponentActivity() {
             val skiConfig by skiRepo.config.collectAsState()
             val skiResorts by skiRepo.resorts.collectAsState()
             val cloudSyncMeta by skiRepo.cloudSyncMeta.collectAsState()
+            val isOffline = !WayWakeApp.from(this).networkMonitor.isOnline.collectAsState().value
             val skiResortList = remember(skiResorts) { skiResorts.values.sortedBy { it.name } }
             val selectedResort = skiResorts[skiConfig.selectedResortId]
             val skiLiftOverlays = remember(selectedResort, skiConfig.isEnabled) {
@@ -283,6 +293,9 @@ class MainActivity : ComponentActivity() {
                 if (!settings.onboardingCompleted && !permissionStatus.allCoreGranted) {
                     showSetupDialog = true
                 }
+            }
+            LaunchedEffect(selectedTab) {
+                if (selectedTab == 3) refreshOfflineCacheBytes()
             }
 
             WayWakeTheme(themeMode = settings.themeMode) {
@@ -321,7 +334,9 @@ class MainActivity : ComponentActivity() {
                             refreshCurrentLocation { sample -> editorInitialLocation = sample }
                         },
                         isLocating = isLocating,
-                        darkTiles = isDark && settings.darkMapTiles
+                        darkTiles = isDark && settings.darkMapTiles,
+                        isOffline = isOffline,
+                        onSaveAreaOffline = { lat, lon, radius -> saveAreaOffline(lat, lon, radius) }
                     )
                 } else {
                     MainTabsScaffold(
@@ -423,7 +438,8 @@ class MainActivity : ComponentActivity() {
                                 } else {
                                     null
                                 },
-                                onOpenSkiMode = { selectedTab = 1 }
+                                onOpenSkiMode = { selectedTab = 1 },
+                                isOffline = isOffline
                             )
                         },
                         skiContent = {
@@ -450,7 +466,7 @@ class MainActivity : ComponentActivity() {
                                     // Hintergrund laden -> sofort offline-bereit
                                     val resort = skiRepo.resorts.value[resortId]
                                     if (resort != null && resort.lifts.isEmpty() && !isLoadingLifts) {
-                                        refreshResortLifts(resort)
+                                        refreshResortLifts(resort, notifyOffline = false)
                                     }
                                 },
                                 onRefreshResortLifts = { resort -> refreshResortLifts(resort) },
@@ -462,7 +478,10 @@ class MainActivity : ComponentActivity() {
                                 onSimulateUphill = { startSkiSimulation(uphill = true) },
                                 onSimulateDownhill = { startSkiSimulation(uphill = false) },
                                 onOpenMapTab = { selectedTab = 2 },
-                                onSyncGlobalCloud = { syncGlobalCloudCatalog() }
+                                onSyncGlobalCloud = { syncGlobalCloudCatalog() },
+                                isOffline = isOffline,
+                                isDownloadingResortMap = isDownloadingResortMap,
+                                onDownloadResortMap = { resort -> downloadResortMap(resort) }
                             )
                         },
                         mapContent = {
@@ -546,7 +565,12 @@ class MainActivity : ComponentActivity() {
                                 onCheckForUpdates = { checkForUpdates() },
                                 availableUpdateVersion = pendingUpdateRelease?.versionName,
                                 onInstallUpdate = { installPendingUpdate() },
-                                inAppUpdaterSupported = FlavorUpdateInstaller.supportsInAppInstall
+                                inAppUpdaterSupported = FlavorUpdateInstaller.supportsInAppInstall,
+                                offlineCacheBytes = offlineCacheBytes,
+                                isDownloadingOfflineMaps = isDownloadingOfflineMaps,
+                                offlineDownloadProgress = offlineDownloadProgress,
+                                onDownloadAllOfflineMaps = { downloadAllOfflineMaps() },
+                                onClearOfflineMaps = { clearOfflineMaps() }
                             )
                         }
                     )
@@ -771,7 +795,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Reloads the lift list of [resort] from the public Overpass API. */
-    private fun refreshResortLifts(resort: SkiResort) {
+    private fun refreshResortLifts(resort: SkiResort, notifyOffline: Boolean = true) {
+        if (isOfflineNow()) {
+            if (notifyOffline) showOfflineToast()
+            return
+        }
         val skiRepo = WayWakeApp.from(this).skiRepository
         isLoadingLifts = true
         liftLoadMessage = "Lifte werden über Overpass geladen..."
@@ -802,6 +830,10 @@ class MainActivity : ComponentActivity() {
      */
     private fun syncGlobalCloudCatalog() {
         if (isSyncingCloud) return
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
         val skiRepo = WayWakeApp.from(this).skiRepository
         isSyncingCloud = true
         cloudSyncProgressCount = 0
@@ -847,6 +879,10 @@ class MainActivity : ComponentActivity() {
         val skiRepo = WayWakeApp.from(this).skiRepository
         val trimmed = query.trim()
         if (trimmed.length < 2) return
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
         isLoadingLifts = true
         liftLoadMessage = "Suche Skigebiet online: $trimmed ..."
         lifecycleScope.launch {
@@ -900,6 +936,10 @@ class MainActivity : ComponentActivity() {
 
     /** Checks the configured GitHub repo for a newer WayWake release. */
     private fun checkForUpdates() {
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
         val repo = WayWakeApp.from(this).repository
         val slug = repo.settings.value.updateRepoSlug.trim()
         isCheckingUpdate = true
@@ -945,6 +985,228 @@ class MainActivity : ComponentActivity() {
                     updateStatusText = "Update fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}"
                 }
             )
+        }
+    }
+
+    /** True when the device currently has no validated internet connection. */
+    private fun isOfflineNow(): Boolean =
+        !WayWakeApp.from(this).networkMonitor.isOnline.value
+
+    /** Instant friendly hint for taps on online-only actions while offline. */
+    private fun showOfflineToast() {
+        Toast.makeText(
+            this,
+            "Keine Internetverbindung – offline verfügbar",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    /** Refreshes [offlineCacheBytes] from the persistent tile cache (on IO). */
+    private fun refreshOfflineCacheBytes() {
+        lifecycleScope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                WayWakeApp.from(this@MainActivity).offlineMapManager.getCacheSizeBytes()
+            }
+            offlineCacheBytes = bytes
+        }
+    }
+
+    /**
+     * Downloads the map tiles around [lat]/[lon] (radius [radiusMeters]) into
+     * the persistent offline cache. The blocking work runs on
+     * Dispatchers.IO; progress and cache-size updates hop back to Main.
+     */
+    private fun saveAreaOffline(lat: Double, lon: Double, radiusMeters: Double) {
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
+        if (isDownloadingOfflineMaps || isDownloadingResortMap) return
+        val app = WayWakeApp.from(this)
+        val bounds = OfflineTileMath.boundsForRadius(lat, lon, radiusMeters)
+        isDownloadingOfflineMaps = true
+        offlineDownloadProgress = "Kartenbereich wird offline gespeichert..."
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                app.offlineMapManager.downloadArea(
+                    south = bounds[0],
+                    west = bounds[1],
+                    north = bounds[2],
+                    east = bounds[3],
+                    onProgress = { done, total ->
+                        // onProgress fires on an IO thread -> Main für Compose-State
+                        lifecycleScope.launch(Dispatchers.Main) {
+                            offlineDownloadProgress = "Karten-Download: $done/$total Tiles"
+                        }
+                    }
+                )
+            }
+            isDownloadingOfflineMaps = false
+            offlineDownloadProgress = null
+            refreshOfflineCacheBytes()
+            result.fold(
+                onSuccess = { count ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Bereich offline gespeichert ($count Tiles)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                },
+                onFailure = { error ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Offline-Download fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            )
+        }
+    }
+
+    /** Downloads the tiles of [resort]'s bounding box into the offline cache. */
+    private fun downloadResortMap(resort: SkiResort) {
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
+        if (isDownloadingResortMap || isDownloadingOfflineMaps) return
+        val app = WayWakeApp.from(this)
+        isDownloadingResortMap = true
+        liftLoadMessage = "Skigebiets-Karte »${resort.name}« wird offline gespeichert..."
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                app.offlineMapManager.downloadArea(
+                    south = resort.southLat,
+                    west = resort.westLon,
+                    north = resort.northLat,
+                    east = resort.eastLon,
+                    onProgress = { done, total ->
+                        lifecycleScope.launch(Dispatchers.Main) {
+                            liftLoadMessage = "Karten-Download »${resort.name}«: $done/$total Tiles"
+                        }
+                    }
+                )
+            }
+            isDownloadingResortMap = false
+            refreshOfflineCacheBytes()
+            result.fold(
+                onSuccess = { count ->
+                    liftLoadMessage = "»${resort.name}« offline gespeichert ($count Tiles)."
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Skigebiets-Karte offline gespeichert",
+                        Toast.LENGTH_LONG
+                    ).show()
+                },
+                onFailure = { error ->
+                    liftLoadMessage =
+                        "Offline-Download fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}"
+                }
+            )
+        }
+    }
+
+    /**
+     * Pre-downloads tiles around all alarm presets (max zone radius each)
+     * plus the selected ski resort, so alarms work fully offline.
+     */
+    private fun downloadAllOfflineMaps() {
+        if (isOfflineNow()) {
+            showOfflineToast()
+            return
+        }
+        if (isDownloadingOfflineMaps || isDownloadingResortMap) return
+        val app = WayWakeApp.from(this)
+        val presetAreas = app.repository.presets.value.map { preset ->
+            val radius = preset.zones.maxOfOrNull { it.radiusMeters } ?: 500.0
+            Triple(preset.latitude, preset.longitude, radius)
+        }
+        val skiRepo = app.skiRepository
+        val resort = skiRepo.resorts.value[skiRepo.config.value.selectedResortId]
+        if (presetAreas.isEmpty() && resort == null) {
+            Toast.makeText(
+                this,
+                "Keine Alarme oder Skigebiete zum Offline-Speichern vorhanden",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        isDownloadingOfflineMaps = true
+        offlineDownloadProgress = "Offline-Karten werden geladen..."
+        lifecycleScope.launch {
+            var totalDone = 0
+            var failureMessage: String? = null
+            for ((index, area) in presetAreas.withIndex()) {
+                val bounds = OfflineTileMath.boundsForRadius(area.first, area.second, area.third)
+                val result = withContext(Dispatchers.IO) {
+                    app.offlineMapManager.downloadArea(
+                        south = bounds[0],
+                        west = bounds[1],
+                        north = bounds[2],
+                        east = bounds[3],
+                        onProgress = { done, total ->
+                            lifecycleScope.launch(Dispatchers.Main) {
+                                offlineDownloadProgress =
+                                    "Alarm ${index + 1}/${presetAreas.size}: $done/$total Tiles"
+                            }
+                        }
+                    )
+                }
+                result.fold(
+                    onSuccess = { totalDone += it },
+                    onFailure = { failureMessage = it.message }
+                )
+            }
+            if (resort != null) {
+                val result = withContext(Dispatchers.IO) {
+                    app.offlineMapManager.downloadArea(
+                        south = resort.southLat,
+                        west = resort.westLon,
+                        north = resort.northLat,
+                        east = resort.eastLon,
+                        onProgress = { done, total ->
+                            lifecycleScope.launch(Dispatchers.Main) {
+                                offlineDownloadProgress =
+                                    "Skigebiet »${resort.name}«: $done/$total Tiles"
+                            }
+                        }
+                    )
+                }
+                result.fold(
+                    onSuccess = { totalDone += it },
+                    onFailure = { failureMessage = it.message }
+                )
+            }
+            isDownloadingOfflineMaps = false
+            offlineDownloadProgress = null
+            refreshOfflineCacheBytes()
+            val failed = failureMessage
+            Toast.makeText(
+                this@MainActivity,
+                if (failed != null) {
+                    "Offline-Download teilweise fehlgeschlagen: $failed"
+                } else {
+                    "Offline-Karten gespeichert ($totalDone Tiles)"
+                },
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /** Clears the persistent offline tile cache (on IO). */
+    private fun clearOfflineMaps() {
+        if (isDownloadingOfflineMaps || isDownloadingResortMap) return
+        val app = WayWakeApp.from(this)
+        lifecycleScope.launch {
+            val cleared = withContext(Dispatchers.IO) {
+                app.offlineMapManager.clearTileCache()
+            }
+            refreshOfflineCacheBytes()
+            Toast.makeText(
+                this@MainActivity,
+                if (cleared) "Kartencache geleert" else "Kartencache konnte nicht geleert werden",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 

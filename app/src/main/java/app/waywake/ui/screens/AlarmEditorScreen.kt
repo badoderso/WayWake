@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -158,7 +159,9 @@ fun AlarmEditorScreen(
     onCancel: () -> Unit,
     onRequestCurrentLocation: () -> Unit,
     isLocating: Boolean = false,
-    darkTiles: Boolean = false
+    darkTiles: Boolean = false,
+    isOffline: Boolean = false,
+    onSaveAreaOffline: ((Double, Double, Double) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -356,6 +359,7 @@ fun AlarmEditorScreen(
                 focusTarget = focusTarget,
                 pinJump = pinJump,
                 darkTiles = darkTiles,
+                isOffline = isOffline,
                 mapFullscreen = mapFullscreen,
                 mapCompact = mapCompact,
                 isLocating = isLocating,
@@ -386,7 +390,7 @@ fun AlarmEditorScreen(
                             OutlinedTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
-                                placeholder = { Text("Haltestelle, Straße oder Ort suchen...") },
+                                placeholder = { Text("Ort, Adresse oder 47.12, 11.56") },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 keyboardActions = KeyboardActions(onSearch = { submitSearch() }),
@@ -494,6 +498,27 @@ fun AlarmEditorScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
+                                }
+                            }
+
+                            val saveAreaOffline = onSaveAreaOffline
+                            if (saveAreaOffline != null) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val maxR = draft.zones.maxOfOrNull { it.radiusMeters } ?: 600.0
+                                        saveAreaOffline(draft.latitude, draft.longitude, maxR)
+                                    },
+                                    shape = RoundedCornerShape(percent = 50),
+                                    border = BorderStroke(1.dp, GeoColors.Cyan.copy(alpha = 0.55f))
+                                ) {
+                                    Icon(
+                                        Icons.Default.CloudDownload,
+                                        null,
+                                        tint = GeoColors.Cyan,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Bereich offline speichern", color = GeoColors.Cyan)
                                 }
                             }
                         }
@@ -1007,6 +1032,7 @@ private fun PinnedEditorMapBox(
     focusTarget: MapFocusTarget?,
     pinJump: Triple<Double, Double, Int>?,
     darkTiles: Boolean,
+    isOffline: Boolean,
     mapFullscreen: Boolean,
     mapCompact: Boolean,
     isLocating: Boolean,
@@ -1075,6 +1101,7 @@ private fun PinnedEditorMapBox(
             centerPinMode = true,
             showEditorMarker = false,
             darkTiles = darkTiles,
+            isOffline = isOffline,
             onCenterChanged = { pt, dragging ->
                 pinLat = pt.latitude
                 pinLon = pt.longitude

@@ -67,6 +67,7 @@ import app.waywake.ui.theme.GeoColors
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -93,7 +94,12 @@ fun SettingsScreen(
     onCheckForUpdates: () -> Unit = {},
     availableUpdateVersion: String? = null,
     onInstallUpdate: () -> Unit = {},
-    inAppUpdaterSupported: Boolean = true
+    inAppUpdaterSupported: Boolean = true,
+    offlineCacheBytes: Long = 0L,
+    isDownloadingOfflineMaps: Boolean = false,
+    offlineDownloadProgress: String? = null,
+    onDownloadAllOfflineMaps: () -> Unit = {},
+    onClearOfflineMaps: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(GeoColors.Background),
@@ -452,6 +458,66 @@ fun SettingsScreen(
             }
         }
 
+        // Offline maps & storage
+        item {
+            SettingsCard(title = "Offline-Karten & Speicher") {
+                Text(
+                    text = "Gespeicherte Kartendaten: ${formatCacheSize(offlineCacheBytes)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = GeoColors.TextPrimary
+                )
+                Button(
+                    onClick = onDownloadAllOfflineMaps,
+                    enabled = !isDownloadingOfflineMaps,
+                    shape = RoundedCornerShape(percent = 50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = GeoColors.Cyan,
+                        contentColor = GeoColors.OnPrimary
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isDownloadingOfflineMaps) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = GeoColors.OnPrimary
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.CloudDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text("Alarme & Skigebiet offline speichern", fontWeight = FontWeight.Bold)
+                }
+                if (offlineDownloadProgress != null) {
+                    Text(
+                        text = offlineDownloadProgress,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GeoColors.TextSecondary
+                    )
+                }
+                OutlinedButton(
+                    onClick = onClearOfflineMaps,
+                    enabled = !isDownloadingOfflineMaps && offlineCacheBytes > 0L,
+                    shape = RoundedCornerShape(percent = 50),
+                    border = BorderStroke(1.dp, GeoColors.Coral.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.DeleteSweep, null, tint = GeoColors.Coral, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Kartencache leeren", color = GeoColors.Coral)
+                }
+                Text(
+                    text = "Karten bleiben dauerhaft im App-Speicher und werden von Android nicht gelöscht.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GeoColors.TextSecondary
+                )
+            }
+        }
+
         // Alarm history
         item {
             SettingsCard(title = "Alarm-Verlauf") {
@@ -728,4 +794,13 @@ private fun SettingsToggleRow(
             )
         )
     }
+}
+
+/** Formats a byte count as a German-localized storage size (e.g. "14,2 MB"). */
+private fun formatCacheSize(bytes: Long): String = when {
+    bytes <= 0L -> "0 MB"
+    bytes >= 1024L * 1024L * 1024L ->
+        String.format(Locale.GERMANY, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+    else ->
+        String.format(Locale.GERMANY, "%.1f MB", bytes / (1024.0 * 1024.0))
 }

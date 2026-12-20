@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -157,7 +158,10 @@ fun SkiModeScreen(
     onSimulateUphill: () -> Unit,
     onSimulateDownhill: () -> Unit,
     onOpenMapTab: () -> Unit,
-    onSyncGlobalCloud: () -> Unit = {}
+    onSyncGlobalCloud: () -> Unit = {},
+    isOffline: Boolean = false,
+    isDownloadingResortMap: Boolean = false,
+    onDownloadResortMap: (SkiResort) -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedRegion by rememberSaveable { mutableStateOf(REGION_ALL) }
@@ -236,6 +240,32 @@ fun SkiModeScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = GeoColors.TextSecondary
                 )
+                if (isOffline) {
+                    Surface(
+                        shape = RoundedCornerShape(percent = 50),
+                        color = GeoColors.SurfaceVariant,
+                        border = BorderStroke(1.dp, GeoColors.Outline),
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CloudOff,
+                                contentDescription = null,
+                                tint = GeoColors.TextSecondary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "Offline – lokale Lifte & 2.433 Gebiete verfügbar",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = GeoColors.TextSecondary
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -574,6 +604,30 @@ fun SkiModeScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = GeoColors.TextSecondary
                         )
+                    }
+                    OutlinedButton(
+                        onClick = { onDownloadResortMap(selectedResort) },
+                        enabled = !isOffline && !isDownloadingResortMap,
+                        shape = RoundedCornerShape(percent = 50),
+                        border = BorderStroke(1.dp, GeoColors.Cyan.copy(alpha = 0.55f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isDownloadingResortMap) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = GeoColors.Cyan
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.CloudDownload,
+                                contentDescription = null,
+                                tint = GeoColors.Cyan,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text("Skigebiets-Karte offline speichern", color = GeoColors.Cyan)
                     }
                 }
             }

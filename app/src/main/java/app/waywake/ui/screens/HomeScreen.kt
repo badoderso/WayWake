@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsBus
@@ -133,7 +134,8 @@ fun HomeScreen(
     onSimulatePreset: (GeoAlarmPreset) -> Unit,
     onStopSimulation: () -> Unit,
     skiActiveResortName: String? = null,
-    onOpenSkiMode: () -> Unit = {}
+    onOpenSkiMode: () -> Unit = {},
+    isOffline: Boolean = false
 ) {
     var selectedCategory by remember { mutableStateOf<AlarmCategory?>(null) }
 
@@ -225,6 +227,35 @@ fun HomeScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            if (isOffline) {
+                item(key = "offline_status", contentType = "offline_status") {
+                    Card(
+                        shape = RoundedCornerShape(26.dp),
+                        colors = CardDefaults.cardColors(containerColor = GeoColors.Surface),
+                        border = BorderStroke(1.dp, GeoColors.Outline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CloudOff,
+                                contentDescription = null,
+                                tint = GeoColors.TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "Offline-Modus – GPS, Barometer & gespeicherte Alarme funktionieren normal weiter.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GeoColors.TextSecondary
+                            )
                         }
                     }
                 }

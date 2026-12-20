@@ -643,7 +643,8 @@ fun GeoOsmMapView(
     skiLifts: List<MapLiftOverlay> = emptyList(),
     skiAlertRadiusMeters: Double = 130.0,
     showEditorMarker: Boolean = true,
-    darkTiles: Boolean = false
+    darkTiles: Boolean = false,
+    isOffline: Boolean = false
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -656,6 +657,7 @@ fun GeoOsmMapView(
     var didInitialZoom by remember { mutableStateOf(false) }
     var lastOverlaySignature by remember { mutableStateOf<Any?>(null) }
     var lastDarkTiles by remember { mutableStateOf<Boolean?>(null) }
+    var lastIsOffline by remember { mutableStateOf<Boolean?>(null) }
 
     val darkTileFilter = remember { buildDarkTileColorFilter() }
 
@@ -754,6 +756,12 @@ fun GeoOsmMapView(
                     if (darkTiles) darkTileFilter else null
                 )
                 map.invalidate()
+            }
+
+            if (lastIsOffline != isOffline) {
+                lastIsOffline = isOffline
+                // Offline: keine hängenden Tile-Download-Retries, spart Akku.
+                map.setUseDataConnection(!isOffline)
             }
 
             val signature = OverlaySignature(

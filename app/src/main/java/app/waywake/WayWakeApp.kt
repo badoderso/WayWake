@@ -7,6 +7,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import app.waywake.data.AlarmRepository
+import app.waywake.data.NetworkMonitor
+import app.waywake.data.NominatimGeocoder
+import app.waywake.data.OfflineMapManager
 import app.waywake.data.SkiRepository
 import org.osmdroid.config.Configuration
 import java.io.File
@@ -19,32 +22,48 @@ class WayWakeApp : Application() {
     lateinit var skiRepository: SkiRepository
         private set
 
+    lateinit var networkMonitor: NetworkMonitor
+        private set
+
+    lateinit var offlineMapManager: OfflineMapManager
+        private set
+
     override fun onCreate() {
         super.onCreate()
         repository = AlarmRepository(this)
         skiRepository = SkiRepository(this)
+        networkMonitor = NetworkMonitor(this)
+        offlineMapManager = OfflineMapManager(this)
+        networkMonitor.start()
+        NominatimGeocoder.initCache(filesDir)
         initOsmDroid()
         createNotificationChannels()
     }
 
     private fun initOsmDroid() {
-        val baseDir = File(cacheDir, "osmdroid")
+        // Persistent tile cache in the internal files dir: unlike cacheDir,
+        // Android will NOT evict it when storage runs low, so downloaded
+        // offline maps survive.
+        val baseDir = File(filesDir, "osmdroid")
         val tileDir = File(baseDir, "tiles")
         tileDir.mkdirs()
         Configuration.getInstance().apply {
-            userAgentValue = "WayWake/4.0"
+            userAgentValue = "WayWake/4.2"
             osmdroidBasePath = baseDir
             osmdroidTileCache = tileDir
             // Tuned for smooth 120 Hz panning: a few more download/filesystem
             // threads with bounded queues plus a small in-memory tile cache and
-            // a 128 MB on-disk cache that trims back to 96 MB.
+            // a 256 MB on-disk cache that trims back to 192 MB.
             tileDownloadThreads = 4
             tileFileSystemThreads = 4
             tileDownloadMaxQueueSize = 40
             tileFileSystemMaxQueueSize = 40
             cacheMapTileCount = 16
-            tileFileSystemCacheMaxBytes = 128L * 1024L * 1024L
-            tileFileSystemCacheTrimBytes = 96L * 1024L * 1024L
+            tileFileSystemCacheMaxBytes = 256L * 1024L * 1024L
+            tileFileSystemCacheTrimBytes = 192L * 1024L * 1024L
+            // Tiles stay valid for 30 days so offline maps keep working
+            // without re-validation against the tile server.
+            expirationExtendedDuration = 1000L * 60L * 60L * 24L * 30L
         }
     }
 
