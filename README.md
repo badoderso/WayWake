@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-4.0.0-0381FE?style=for-the-badge" alt="Version 4.0.0" />
+  <img src="https://img.shields.io/badge/Version-4.1.0-0381FE?style=for-the-badge" alt="Version 4.1.0" />
   <img src="https://img.shields.io/badge/Lizenz-GNU%20AGPLv3-E53935?style=for-the-badge" alt="GNU AGPLv3" />
   <img src="https://img.shields.io/badge/Pure-FOSS-0A4FD6?style=for-the-badge" alt="Pure FOSS" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin / Jetpack Compose" />
@@ -18,23 +18,27 @@
 
 ---
 
-## Highlights (v4.0.0)
+## Highlights (v4.1.0)
 
+- **Weltweiter Ski-Katalog** — **2.433+ Skigebiete auf allen Kontinenten** via OpenSkiMap Cloud (statt bisher 30+ Alpen-Gebiete): inklusive Lift-Statistiken pro Gebiet und **automatischem Offline-Cache** — einmal geladen funktioniert der Katalog ohne Netzempfang auf der Piste. Funitel, Funicular, Gondeln, Seil- und Kombibahnen zählen als geschlossene Kabinen.
 - **Zero-Freeze-Editor mit Center-Pin** — 120-Hz-Slider: Beim Ziehen der Radien wird nur die aktive Karte neu gezeichnet, nie der ganze Screen. Butterweich auch auf 120-Hz-Displays.
-- **Ski-Modus** — Weck-Alarm kurz bevor die Gondel oder der Lift die Bergstation erreicht: Barometer-Höhenmessung (`Sensor.TYPE_PRESSURE`) kombiniert mit GPS, sichere Bergfahrt-Erkennung (Downhill-Ablehnung, Hysterese, Cooldown) und ein **Offline-Liftkatalog für 30+ Alpen-Skigebiete** — funktioniert ohne Netzempfang auf der Piste.
+- **Ski-Modus** — Weck-Alarm kurz bevor die Gondel oder der Lift die Bergstation erreicht: Barometer-Höhenmessung (`Sensor.TYPE_PRESSURE`) kombiniert mit GPS, sichere Bergfahrt-Erkennung (Downhill-Ablehnung, Hysterese, Cooldown).
 - **Variable Vorwarn-Ringe** — Kombiniere beliebig viele Zonen um denselben Punkt (z. B. `1,2 km` sanfte Vibration als Vorwarnung + `400 m` lauter Weck-Alarm).
 
 ---
 
 ## Installation & Updates
 
-| Quelle | Flavor | Updates |
-| :---: | :---: | :---: |
-| **GitHub Releases** (empfohlen) | `standard` | In-App-Updater + manueller Download |
-| **Obtainium** | `standard` | automatisch, 1-Klick-Update |
-| **F-Droid / IzzyOnDroid** | `fdroid` | über den jeweiligen Store |
+| Quelle | Verfügbar | Flavor | Updates | Anmerkung |
+| :---: | :---: | :---: | :---: | :---: |
+| **GitHub Releases** (empfohlen) | Ja | `standard` | In-App-Updater + manueller Download | Signierte APK + SHA-256-Datei bei jedem Release |
+| **Obtainium** | Ja | `standard` | automatisch, 1-Klick-Update | Via `obtainium-config.json` importierbar |
+| **F-Droid** | Ja | `fdroid` | über den Store | In-App-Updater deaktiviert, Fastlane-Metadaten in `de-DE` & `en-US` |
+| **IzzyOnDroid** | Ja | `fdroid` | über den Store | Gleiches Repo wie F-Droid, schnellere Update-Zyklen |
+| **Google Play Store** | Nein | — | — | Bewusst nicht veröffentlicht: WayWake kommt ohne Google Play Services aus; ein Play-Developer-Konto widerspräche dem anonymen FOSS-Ansatz |
+| **Samsung Galaxy Store** | Nein | — | — | Erfordert ein verifiziertes **Corporate-Commercial-Seller-Konto inkl. D-U-N-S-Nummer** — für private bzw. anonyme Entwickler nicht praktikabel |
 
-**GitHub Release (einfachste Installation):** [Neuestes Release herunterladen](../../releases/latest) — `WayWake-v4.0.0.apk` auf dem Smartphone (Android 8.0+) antippen, *Installieren* wählen (beim ersten Mal ggf. *„Unbekannte Quellen“* erlauben) und im Einrichtungs-Assistenten Standort (*Immer zulassen*), Vollbild-Alarm und Akku (*Nicht eingeschränkt*) freigeben.
+**GitHub Release (einfachste Installation):** [Neuestes Release herunterladen](../../releases/latest) — `WayWake-v4.1.0.apk` auf dem Smartphone (Android 8.0+) antippen, *Installieren* wählen (beim ersten Mal ggf. *„Unbekannte Quellen“* erlauben) und im Einrichtungs-Assistenten Standort (*Immer zulassen*), Vollbild-Alarm und Akku (*Nicht eingeschränkt*) freigeben.
 
 **In-App-Updater (Flavor `standard`):** Die App prüft auf Wunsch selbst auf neue GitHub-Releases, lädt die APK über HTTPS und verifiziert den **SHA-256-Hash** vor der Installation. Nur der `standard`-Flavor enthält diesen Updater.
 
@@ -42,15 +46,13 @@
 
 **F-Droid / IzzyOnDroid (Flavor `fdroid`):** Der `fdroid`-Flavor ist für die Veröffentlichung in F-Droid-kompatiblen Repositories vorbereitet (Fastlane-Metadaten unter `fastlane/metadata/android/`, In-App-Updater deaktiviert — Updates kommen ausschließlich über den Store). Die Metadaten liegen in `de-DE` und `en-US` vor.
 
-> **Warum nicht im Samsung Galaxy Store?** Eine Veröffentlichung dort erfordert ein verifiziertes **Corporate-Commercial-Seller-Konto inklusive D-U-N-S-Nummer** — für private bzw. anonyme Entwickler nicht praktikabel. WayWake bleibt deshalb bewusst über GitHub Releases, Obtainium und F-Droid/IzzyOnDroid verfügbar.
-
 ---
 
 ## Features
 
 - **100 % FOSS (ohne Google Play Services)** — Nutzt ausschließlich die Android-System-API (`LocationManager`), OpenStreetMap (`osmdroid`) und Nominatim.
 - **Variable konzentrische Radien (`50 m – 15.000 m`)** — Kombiniere beliebig viele Zonen um denselben Punkt (Vorwarn-Ringe, siehe Highlights).
-- **Ski-Modus mit Barometer & Offline-Liftkatalog** — Bergfahrt-Erkennung für 30+ Alpen-Skigebiete (Österreich, Deutschland, Schweiz, Südtirol), siehe Highlights.
+- **Ski-Modus mit Barometer & weltweitem Ski-Katalog** — Bergfahrt-Erkennung für **2.433+ Skigebiete weltweit** via OpenSkiMap Cloud inkl. automatischem Offline-Cache und Lift-Statistiken pro Gebiet, siehe Highlights.
 - **Presets, Favoriten & Profil-Gruppen** — Pinne tägliche Ziele nach oben und schalte ganze Gruppen wie *Hinfahrt* oder *Rückfahrt* mit einem Tipp um.
 - **Wiederholung & Ort + Zeit** — Einmalig, immer wiederholend (mit Hysterese & Cooldown), wochentagsbezogen (`Mo–So`), `Ort + Zeitfenster` (auch über Mitternacht) oder `Ort + Uhrzeit`.
 - **Betreten *oder* Verlassen** — Löst wahlweise beim Ankommen oder beim Verlassen eines Bereichs aus.
@@ -82,7 +84,7 @@
 
 Weitere Details siehe [`SECURITY.md`](SECURITY.md).
 
-- **100 % lokal, kein Account, keine Cloud, keine Telemetrie.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben auf dem Gerät.
+- **100 % lokal, kein Account, keine Telemetrie.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben auf dem Gerät. Der optionale Ski-Katalog (öffentliche OpenSkiMap-Daten) wird anonym geladen und automatisch offline zwischengespeichert — es werden keine Standort- oder Nutzungsdaten übertragen.
 - **`android:allowBackup="false"`** — Sensible Wohnort-, Pendel- und Ski-GPS-Daten werden nicht per Cloud- oder ADB-Backup exportiert.
 - **Strikter HTTPS-Zwang** — `network_security_config.xml` mit `cleartextTrafficPermitted="false"` und ausschließlichem Vertrauen in System-Stammzertifikate.
 - **Input- & URI-Sanitizing (`InputSanitizer`)** — Strikte Grenzen für Koordinaten, Radien, Stringlängen, Klingelton-URIs, HTTP-Antworten (`256 KB`) und JSON-Imports (`512 KB`).

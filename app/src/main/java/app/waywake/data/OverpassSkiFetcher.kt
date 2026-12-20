@@ -28,7 +28,7 @@ import kotlin.math.sqrt
  */
 object OverpassSkiFetcher {
 
-    private const val USER_AGENT = "WayWakeAndroid/4.0"
+    private const val USER_AGENT = "WayWakeAndroid/4.1"
     private const val TIMEOUT_MS = 15_000
     const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
     private const val EARTH_RADIUS_METERS = 6_371_000.0
@@ -42,7 +42,7 @@ object OverpassSkiFetcher {
         "https://overpass.kumi.systems/api/interpreter"
     )
 
-    private val AERIALWAY_TYPES = setOf("gondola", "cable_car", "chair_lift", "mixed_lift")
+    private val AERIALWAY_TYPES = setOf("gondola", "cable_car", "chair_lift", "mixed_lift", "funitel", "funicular")
 
     private val TOP_NAME_HINTS = listOf("bergstation", "gipfel", "summit", "top")
     private val BOTTOM_NAME_HINTS = listOf("talstation", "valley")
@@ -76,7 +76,7 @@ object OverpassSkiFetcher {
         return buildString {
             appendLine("[out:json][timeout:15];")
             appendLine("(")
-            appendLine("  way[\"aerialway\"~\"^(gondola|cable_car|chair_lift|mixed_lift)$\"]($bbox);")
+            appendLine("  way[\"aerialway\"~\"^(gondola|cable_car|chair_lift|mixed_lift|funitel|funicular)$\"]($bbox);")
             appendLine("  node[\"aerialway\"=\"station\"]($bbox);")
             appendLine(");")
             appendLine("out body;")
@@ -171,7 +171,8 @@ object OverpassSkiFetcher {
             if (aerialway !in AERIALWAY_TYPES) continue // skip t-bar, platter, drag_lift, magic_carpet, ...
             val type = when (aerialway) {
                 "gondola" -> SkiLiftType.GONDOLA
-                "cable_car" -> SkiLiftType.CABLE_CAR
+                // funitel & funicular are enclosed cabins too (isEnclosed == true)
+                "cable_car", "funitel", "funicular" -> SkiLiftType.CABLE_CAR
                 "mixed_lift" -> SkiLiftType.MIXED_LIFT
                 else -> SkiLiftType.CHAIR_LIFT // chair_lift
             }

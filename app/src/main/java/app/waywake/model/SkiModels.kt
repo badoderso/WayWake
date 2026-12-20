@@ -42,7 +42,20 @@ data class SkiResort(
     val eastLon: Double,
     val lifts: List<SkiLift> = emptyList(),
     val lastUpdatedEpochMs: Long = 0L,
-    val isCustom: Boolean = false
+    val isCustom: Boolean = false,
+    val countryCode: String = "",
+    val expectedEnclosedLifts: Int = 0,
+    val expectedChairLifts: Int = 0,
+    val maxElevationMeters: Int? = null,
+    val isFromGlobalCloud: Boolean = false
+)
+
+@Serializable
+data class SkiCloudSyncMeta(
+    val totalResorts: Int = 0,
+    val lastSyncedEpochMs: Long = 0L,
+    val sourceLabel: String = "Kuratierter Katalog",
+    val isCloudSynced: Boolean = false
 )
 
 @Serializable

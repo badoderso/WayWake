@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.waywake.BuildConfig
 import app.waywake.model.AppSettings
 import app.waywake.model.AppThemeMode
 import app.waywake.model.GpsPowerMode
@@ -151,7 +152,7 @@ fun SettingsScreen(
         item {
             SettingsCard(title = "App-Updates & Verteilung") {
                 Text(
-                    text = "Aktuelle Version: WayWake v4.0.0",
+                    text = "Aktuelle Version: WayWake v${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.titleSmall,
                     color = GeoColors.TextPrimary
                 )
@@ -559,7 +560,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "WayWake v4.0.0 • GNU AGPLv3 • 100 % lokal",
+                    text = "WayWake v${BuildConfig.VERSION_NAME} • GNU AGPLv3 • 100 % lokal",
                     style = MaterialTheme.typography.bodySmall,
                     color = GeoColors.TextMuted
                 )

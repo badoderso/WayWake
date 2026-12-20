@@ -1,0 +1,9 @@
+v4.1.0 (Version Code 7)
+
+Neu:
+- Weltweiter Ski-Katalog: über 2.400 Skigebiete auf allen Kontinenten via OpenSkiMap Cloud
+- Automatischer Offline-Cache: Einmal geladen funktioniert der Katalog ohne Netzempfang auf der Piste
+- Lift-Statistiken pro Skigebiet (Gondeln/Seilbahnen vs. Sessellifte)
+- Funitel & Funicular werden jetzt als geschlossene Seilbahnen erkannt
+
+Weiterhin: 100 % lokal, kein Account, keine Telemetrie, GNU AGPL-3.0-or-later.

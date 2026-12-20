@@ -109,6 +109,11 @@ class MainActivity : ComponentActivity() {
     private var isLoadingLifts by mutableStateOf(false)
     private var liftLoadMessage by mutableStateOf<String?>(null)
 
+    // Global Cloud Ski Catalog Sync (SkiRepository.cloudSyncMeta / syncGlobalCatalogFromCloud)
+    private var isSyncingCloud by mutableStateOf(false)
+    private var cloudSyncProgressCount by mutableIntStateOf(0)
+    private var cloudSyncMessage by mutableStateOf<String?>(null)
+
     private var updateStatusText by mutableStateOf<String?>(null)
     private var isCheckingUpdate by mutableStateOf(false)
     private var pendingUpdateRelease by mutableStateOf<UpdateRelease?>(null)
@@ -241,6 +246,7 @@ class MainActivity : ComponentActivity() {
             val skiRepo = WayWakeApp.from(this).skiRepository
             val skiConfig by skiRepo.config.collectAsState()
             val skiResorts by skiRepo.resorts.collectAsState()
+            val cloudSyncMeta by skiRepo.cloudSyncMeta.collectAsState()
             val skiResortList = remember(skiResorts) { skiResorts.values.sortedBy { it.name } }
             val selectedResort = skiResorts[skiConfig.selectedResortId]
             val skiLiftOverlays = remember(selectedResort, skiConfig.isEnabled) {
@@ -428,6 +434,11 @@ class MainActivity : ComponentActivity() {
                                 liveStatus = liveState.skiStatus,
                                 isLoadingLifts = isLoadingLifts,
                                 liftLoadMessage = liftLoadMessage,
+                                userLocation = liveState.lastLocation,
+                                cloudSyncMeta = cloudSyncMeta,
+                                isSyncingCloud = isSyncingCloud,
+                                cloudSyncProgressCount = cloudSyncProgressCount,
+                                cloudSyncMessage = cloudSyncMessage,
                                 onToggleEnabled = { enabled ->
                                     skiRepo.updateConfig { it.copy(isEnabled = enabled) }
                                     AlarmScheduleController.sync(this)
@@ -435,6 +446,12 @@ class MainActivity : ComponentActivity() {
                                 onSelectResort = { resortId ->
                                     skiRepo.selectResort(resortId)
                                     AlarmScheduleController.sync(this)
+                                    // 1-Tap Auto-Load: Gebiet ohne Lifte direkt im
+                                    // Hintergrund laden -> sofort offline-bereit
+                                    val resort = skiRepo.resorts.value[resortId]
+                                    if (resort != null && resort.lifts.isEmpty() && !isLoadingLifts) {
+                                        refreshResortLifts(resort)
+                                    }
                                 },
                                 onRefreshResortLifts = { resort -> refreshResortLifts(resort) },
                                 onSearchOnlineResort = { query -> searchOnlineResort(query) },
@@ -444,7 +461,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onSimulateUphill = { startSkiSimulation(uphill = true) },
                                 onSimulateDownhill = { startSkiSimulation(uphill = false) },
-                                onOpenMapTab = { selectedTab = 2 }
+                                onOpenMapTab = { selectedTab = 2 },
+                                onSyncGlobalCloud = { syncGlobalCloudCatalog() }
                             )
                         },
                         mapContent = {
@@ -771,6 +789,50 @@ class MainActivity : ComponentActivity() {
                 },
                 onFailure = { error ->
                     liftLoadMessage = "Overpass fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}"
+                }
+            )
+        }
+    }
+
+    /**
+     * Synchronizes the global cloud ski resort catalog (2.400+ resorts)
+     * via [app.waywake.data.SkiRepository.syncGlobalCatalogFromCloud].
+     * The blocking call runs on Dispatchers.IO; progress callbacks hop back
+     * to the Main thread before touching Compose state.
+     */
+    private fun syncGlobalCloudCatalog() {
+        if (isSyncingCloud) return
+        val skiRepo = WayWakeApp.from(this).skiRepository
+        isSyncingCloud = true
+        cloudSyncProgressCount = 0
+        cloudSyncMessage = "Cloud-Katalog wird synchronisiert..."
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                skiRepo.syncGlobalCatalogFromCloud { count ->
+                    // onProgress may fire on an IO thread -> Main für Compose-State
+                    lifecycleScope.launch(Dispatchers.Main) {
+                        cloudSyncProgressCount = count
+                    }
+                }
+            }
+            isSyncingCloud = false
+            result.fold(
+                onSuccess = { count ->
+                    cloudSyncProgressCount = count
+                    cloudSyncMessage = "Cloud-Sync fertig: $count Skigebiete synchronisiert."
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Cloud-Sync: $count Skigebiete geladen",
+                        Toast.LENGTH_LONG
+                    ).show()
+                },
+                onFailure = { error ->
+                    cloudSyncMessage = "Cloud-Sync fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}"
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Cloud-Sync fehlgeschlagen: ${error.message ?: "Unbekannter Fehler"}",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             )
         }

@@ -1,0 +1,55 @@
+name: Update Global Ski Index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 0'  # weekly, Sundays 04:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build global ski index
+        run: python3 scripts/build_global_ski_index.py
+
+      - name: Check for real content changes
+        id: check
+        run: |
+          python3 - <<'EOF'
+          import gzip, json, os, subprocess
+          path = "app/src/main/assets/global_ski_resorts.json.gz"
+          with gzip.open(path, "rt", encoding="utf-8") as f:
+              new = json.load(f)
+          new.pop("generatedAt", None)
+          proc = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True)
+          changed = True
+          if proc.returncode == 0:
+              old = json.loads(gzip.decompress(proc.stdout).decode("utf-8"))
+              old.pop("generatedAt", None)
+              changed = (old != new)
+          print("Real content changed:", changed)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("changed=%s\n" % str(changed).lower())
+          EOF
+
+      - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -e
+          git config user.name "WayWake Contributors"
+          git config user.email "noreply@waywake.local"
+          git add app/src/main/assets/global_ski_resorts.json.gz
+          git commit -m "chore(data): update global ski index [skip ci]"
+          git push

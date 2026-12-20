@@ -1,0 +1,9 @@
+v4.1.0 (version code 7)
+
+New:
+- Worldwide ski catalog: 2,400+ ski resorts on all continents via the OpenSkiMap cloud
+- Automatic offline cache: once loaded, the catalog works without network coverage on the slopes
+- Per-resort lift statistics (gondolas/cable cars vs. chair lifts)
+- Funitel & funicular are now recognized as enclosed cable cars
+
+Still: 100% local, no account, no telemetry, GNU AGPL-3.0-or-later.

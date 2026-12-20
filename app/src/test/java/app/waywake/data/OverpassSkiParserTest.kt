@@ -193,6 +193,30 @@ class OverpassSkiParserTest {
         }
     }
 
+    @Test
+    fun funitel_isMappedToCableCarAndCountsAsEnclosed() {
+        val json = response(
+            bottomNode,
+            topNode,
+            way(100, listOf(1, 2), mapOf("aerialway" to "funitel", "name" to "Funitel A"))
+        )
+        val lift = OverpassSkiFetcher.parseOverpassJson(json).single()
+        assertEquals(SkiLiftType.CABLE_CAR, lift.type)
+        assertTrue(lift.isEnclosed)
+    }
+
+    @Test
+    fun funicular_isMappedToCableCarAndCountsAsEnclosed() {
+        val json = response(
+            bottomNode,
+            topNode,
+            way(100, listOf(1, 2), mapOf("aerialway" to "funicular", "name" to "Funicular B"))
+        )
+        val lift = OverpassSkiFetcher.parseOverpassJson(json).single()
+        assertEquals(SkiLiftType.CABLE_CAR, lift.type)
+        assertTrue(lift.isEnclosed)
+    }
+
     // ------------------------------------------------------------------
     // Robustness
     // ------------------------------------------------------------------

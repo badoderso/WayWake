@@ -48,8 +48,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,6 +64,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.waywake.model.AudioRoutingMode
+import app.waywake.model.LocationSample
+import app.waywake.model.SkiCloudSyncMeta
 import app.waywake.model.SkiLiveStatus
 import app.waywake.model.SkiModeConfig
 import app.waywake.model.SkiMotionState
@@ -69,7 +73,51 @@ import app.waywake.model.SkiResort
 import app.waywake.model.ZoneAlertType
 import app.waywake.model.formatDistance
 import app.waywake.ui.theme.GeoColors
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+private const val REGION_ALL = "Alle"
+private const val INITIAL_VISIBLE_RESORTS = 12
+private const val LOAD_MORE_STEP = 20
+
+/** Regions-/Länder-Filter-Chip; matched gegen `SkiResort.countryCode` und `country`. */
+private data class RegionFilter(
+    val label: String,
+    val countryCodes: Set<String> = emptySet(),
+    val countryNames: Set<String> = emptySet(),
+    val isNearby: Boolean = false,
+    val isAll: Boolean = false,
+    val isRest: Boolean = false
+)
+
+private val REGION_FILTER_NEARBY = RegionFilter(label = "In der Nähe", isNearby = true)
+
+private val regionFilters: List<RegionFilter> = listOf(
+    RegionFilter(label = REGION_ALL, isAll = true),
+    RegionFilter(label = "Österreich", countryCodes = setOf("AT"), countryNames = setOf("Österreich", "Austria")),
+    RegionFilter(label = "Schweiz", countryCodes = setOf("CH"), countryNames = setOf("Schweiz", "Switzerland")),
+    RegionFilter(label = "Italien", countryCodes = setOf("IT"), countryNames = setOf("Italien", "Italy")),
+    RegionFilter(label = "Frankreich", countryCodes = setOf("FR"), countryNames = setOf("Frankreich", "France")),
+    RegionFilter(label = "Deutschland", countryCodes = setOf("DE"), countryNames = setOf("Deutschland", "Germany")),
+    RegionFilter(label = "USA", countryCodes = setOf("US"), countryNames = setOf("USA", "United States")),
+    RegionFilter(label = "Kanada", countryCodes = setOf("CA"), countryNames = setOf("Kanada", "Canada")),
+    RegionFilter(label = "Japan", countryCodes = setOf("JP"), countryNames = setOf("Japan")),
+    RegionFilter(
+        label = "Skandinavien",
+        countryCodes = setOf("NO", "SE", "FI"),
+        countryNames = setOf("Norwegen", "Schweden", "Finnland", "Norway", "Sweden", "Finland")
+    ),
+    RegionFilter(label = "Weitere", isRest = true)
+)
+
+private val KNOWN_COUNTRY_CODES: Set<String> = regionFilters.flatMap { it.countryCodes }.toSet()
+private val KNOWN_COUNTRY_NAMES: Set<String> = regionFilters.flatMap { it.countryNames }.toSet()
 
 /**
  * Ski-Modus: Weckt nur bei Bergfahrt (Aufwind an der Gondel) zur Bergstation.
@@ -78,12 +126,15 @@ import java.util.Locale
  * - [SkiModeConfig]: isEnabled, selectedResortId, alertRadiusMeters (Double),
  *   includeChairLifts, alertType (ZoneAlertType), speakAnnouncement,
  *   audioRouting (AudioRoutingMode)
- * - [SkiResort]: id, name, region, country, lifts (List<SkiLift> mit type: SkiLiftType,
- *   isEnclosed)
+ * - [SkiResort]: id, name, region, country, countryCode, expectedEnclosedLifts,
+ *   expectedChairLifts, maxElevationMeters, isFromGlobalCloud,
+ *   lifts (List<SkiLift> mit type: SkiLiftType, isEnclosed)
  * - [SkiLiveStatus]: currentAltitudeMeters (Double?), motionState (SkiMotionState mit label),
  *   isBarometerActive, verticalSpeedMps, nearestLiftName,
  *   nearestTopDistanceMeters (Double?), lastSimulationMessage
  * - [SkiMotionState]: IDLE, ASCENDING, DESCENDING, AT_STATION (jeweils mit label)
+ * - Global Cloud: [SkiCloudSyncMeta] (totalResorts, lastSyncedEpochMs, sourceLabel,
+ *   isCloudSynced) + optional [LocationSample] für "In der Nähe" (Haversine-Sortierung)
  */
 @Composable
 fun SkiModeScreen(
@@ -93,6 +144,11 @@ fun SkiModeScreen(
     liveStatus: SkiLiveStatus,
     isLoadingLifts: Boolean = false,
     liftLoadMessage: String? = null,
+    userLocation: LocationSample? = null,
+    cloudSyncMeta: SkiCloudSyncMeta = SkiCloudSyncMeta(),
+    isSyncingCloud: Boolean = false,
+    cloudSyncProgressCount: Int = 0,
+    cloudSyncMessage: String? = null,
     onToggleEnabled: (Boolean) -> Unit,
     onSelectResort: (String) -> Unit,
     onRefreshResortLifts: (SkiResort) -> Unit,
@@ -100,26 +156,58 @@ fun SkiModeScreen(
     onUpdateConfig: ((SkiModeConfig) -> SkiModeConfig) -> Unit,
     onSimulateUphill: () -> Unit,
     onSimulateDownhill: () -> Unit,
-    onOpenMapTab: () -> Unit
+    onOpenMapTab: () -> Unit,
+    onSyncGlobalCloud: () -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    var countryFilter by rememberSaveable { mutableStateOf("Alle") }
-    var showAllResorts by rememberSaveable { mutableStateOf(false) }
+    var selectedRegion by rememberSaveable { mutableStateOf(REGION_ALL) }
+    var visibleCount by rememberSaveable { mutableIntStateOf(INITIAL_VISIBLE_RESORTS) }
     var sliderRadius by remember(config.alertRadiusMeters) {
         mutableFloatStateOf(config.alertRadiusMeters.toFloat())
     }
 
-    val filteredResorts = remember(query, countryFilter, resorts) {
-        resorts.filter { resort ->
-            val matchesCountry = countryFilter == "Alle" || resort.country == countryFilter
-            val q = query.trim()
+    // Pagination zurücksetzen, sobald sich Suche/Filter/Standort ändern
+    LaunchedEffect(query, selectedRegion, userLocation) {
+        visibleCount = INITIAL_VISIBLE_RESORTS
+    }
+
+    val filteredResorts = remember(resorts, query, selectedRegion, userLocation) {
+        val q = query.trim()
+        val filter = regionFilters.firstOrNull { it.label == selectedRegion }
+            ?: regionFilters.first()
+        // "In der Nähe" ohne GPS-Fix degeneriert zu "Alle"
+        val effectiveFilter = if (filter.isNearby && userLocation == null) {
+            regionFilters.first()
+        } else {
+            filter
+        }
+        var list = resorts.filter { resort ->
+            val matchesRegion = when {
+                effectiveFilter.isAll -> true
+                effectiveFilter.isNearby -> true
+                effectiveFilter.isRest ->
+                    resort.countryCode !in KNOWN_COUNTRY_CODES &&
+                        resort.country !in KNOWN_COUNTRY_NAMES
+                else ->
+                    resort.countryCode in effectiveFilter.countryCodes ||
+                        resort.country in effectiveFilter.countryNames
+            }
             val matchesQuery = q.isEmpty() ||
                 resort.name.contains(q, ignoreCase = true) ||
-                resort.region.contains(q, ignoreCase = true)
-            matchesCountry && matchesQuery
+                resort.region.contains(q, ignoreCase = true) ||
+                resort.country.contains(q, ignoreCase = true) ||
+                resort.countryCode.contains(q, ignoreCase = true)
+            matchesRegion && matchesQuery
         }
+        val loc = userLocation
+        if (effectiveFilter.isNearby && loc != null) {
+            list = list.sortedBy { resort ->
+                haversineMeters(loc.latitude, loc.longitude, resort.centerLat, resort.centerLon)
+            }
+        }
+        list
     }
-    val visibleResorts = if (showAllResorts) filteredResorts else filteredResorts.take(8)
+    val visibleResorts = filteredResorts.take(visibleCount)
 
     val motionColor = when (liveStatus.motionState) {
         SkiMotionState.ASCENDING -> GeoColors.Mint
@@ -263,6 +351,89 @@ fun SkiModeScreen(
         // 3) Skigebiet auswählen
         item(key = "ski_resort_selection") {
             SkiCard(title = "Skigebiet auswählen") {
+                // Global Cloud Banner: weltweiter Katalog + Sync-Status
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = GeoColors.CyanDim,
+                    border = BorderStroke(1.dp, GeoColors.Cyan.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${resorts.size} Skigebiete weltweit • ${cloudSyncMeta.sourceLabel}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = GeoColors.Cyan,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (cloudSyncMeta.lastSyncedEpochMs > 0L) {
+                                    Text(
+                                        text = "Zuletzt synchronisiert: " +
+                                            formatSyncTimestamp(cloudSyncMeta.lastSyncedEpochMs),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = GeoColors.TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Button(
+                                onClick = onSyncGlobalCloud,
+                                enabled = !isSyncingCloud,
+                                shape = RoundedCornerShape(percent = 50),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = GeoColors.Cyan,
+                                    contentColor = GeoColors.OnPrimary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                if (isSyncingCloud) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(14.dp),
+                                        color = GeoColors.OnPrimary,
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "Lade... $cloudSyncProgressCount",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else {
+                                    Icon(
+                                        Icons.Default.CloudDownload,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "Cloud synchronisieren",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                        if (cloudSyncMessage != null) {
+                            Text(
+                                text = cloudSyncMessage,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GeoColors.TextSecondary
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -302,11 +473,16 @@ fun SkiModeScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf("Alle", "Österreich", "Schweiz", "Italien", "Deutschland").forEach { code ->
+                    val chips = if (userLocation != null) {
+                        listOf(REGION_FILTER_NEARBY) + regionFilters
+                    } else {
+                        regionFilters
+                    }
+                    chips.forEach { filter ->
                         FilterChip(
-                            selected = countryFilter == code,
-                            onClick = { countryFilter = code },
-                            label = { Text(code) },
+                            selected = selectedRegion == filter.label,
+                            onClick = { selectedRegion = filter.label },
+                            label = { Text(filter.label) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = GeoColors.CyanDim,
                                 selectedLabelColor = GeoColors.Cyan
@@ -327,23 +503,33 @@ fun SkiModeScreen(
                         if (index > 0) {
                             HorizontalDivider(color = GeoColors.Outline.copy(alpha = 0.4f))
                         }
+                        val distanceMeters = userLocation?.let { loc ->
+                            haversineMeters(
+                                loc.latitude,
+                                loc.longitude,
+                                resort.centerLat,
+                                resort.centerLon
+                            )
+                        }
                         ResortRow(
                             resort = resort,
                             isSelected = selectedResort?.id == resort.id,
+                            distanceMeters = distanceMeters,
                             onClick = { onSelectResort(resort.id) }
                         )
                     }
                 }
 
-                if (!showAllResorts && filteredResorts.size > 8) {
+                if (filteredResorts.size > visibleCount) {
                     OutlinedButton(
-                        onClick = { showAllResorts = true },
+                        onClick = { visibleCount += LOAD_MORE_STEP },
                         shape = RoundedCornerShape(percent = 50),
                         border = BorderStroke(1.dp, GeoColors.Outline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            "Alle anzeigen (${filteredResorts.size})",
+                            "+$LOAD_MORE_STEP weitere anzeigen " +
+                                "(${filteredResorts.size - visibleCount} verbleibend)",
                             color = GeoColors.Cyan
                         )
                     }
@@ -623,6 +809,7 @@ private fun TelemetryPill(
 private fun ResortRow(
     resort: SkiResort,
     isSelected: Boolean,
+    distanceMeters: Double? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -633,43 +820,29 @@ private fun ResortRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = resort.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) GeoColors.Cyan else GeoColors.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (resort.lifts.isNotEmpty()) {
-                    Spacer(Modifier.width(6.dp))
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = GeoColors.MintDim,
-                        border = BorderStroke(1.dp, GeoColors.Mint.copy(alpha = 0.5f))
-                    ) {
-                        Text(
-                            text = "Offline bereit",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GeoColors.Mint,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-            }
             Text(
-                text = "${resort.region} • ${resort.country}",
+                text = resort.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = if (isSelected) GeoColors.Cyan else GeoColors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = buildString {
+                    append("${resort.region} • ${resort.country}")
+                    if (distanceMeters != null) {
+                        append(" • ${formatDistance(distanceMeters)}")
+                    }
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = GeoColors.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = resort.liftCountSummary(),
+                text = resort.liftInfoSummary(),
                 style = MaterialTheme.typography.bodySmall,
-                color = GeoColors.TextMuted,
+                color = if (resort.lifts.isNotEmpty()) GeoColors.Mint else GeoColors.TextMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -724,16 +897,50 @@ private fun SkiToggleRow(
     }
 }
 
-private fun SkiResort.liftCountSummary(): String {
-    if (lifts.isEmpty()) return "Noch keine Lifte geladen"
-    val cabins = lifts.count { it.isEnclosed }
-    val chairs = lifts.count { !it.isEnclosed }
-    return buildString {
-        if (cabins > 0) append("$cabins Gondeln/Seilbahnen")
-        if (chairs > 0) {
-            if (isNotEmpty()) append(" • ")
-            append("$chairs Sessellifte")
+/**
+ * Lift-Infozeile einer Resort-Zeile:
+ * - Lifte geladen: "Offline bereit • N Lifte (x Gondeln, y Sessel)"
+ * - nur Cloud-Metadaten: "x Gondeln • y Sessel"
+ * - optional hinten: "bis Z m" (maxElevationMeters)
+ */
+private fun SkiResort.liftInfoSummary(): String {
+    val liftPart = when {
+        lifts.isNotEmpty() -> {
+            val enclosed = lifts.count { it.isEnclosed }
+            val chairs = lifts.size - enclosed
+            buildString {
+                append("Offline bereit • ${lifts.size} Lifte")
+                if (enclosed > 0 || chairs > 0) {
+                    append(" (")
+                    if (enclosed > 0) append("$enclosed Gondeln")
+                    if (enclosed > 0 && chairs > 0) append(", ")
+                    if (chairs > 0) append("$chairs Sessel")
+                    append(")")
+                }
+            }
         }
-        if (isEmpty()) append("${lifts.size} Lifte")
+        expectedEnclosedLifts + expectedChairLifts > 0 -> {
+            buildString {
+                if (expectedEnclosedLifts > 0) append("$expectedEnclosedLifts Gondeln")
+                if (expectedEnclosedLifts > 0 && expectedChairLifts > 0) append(" • ")
+                if (expectedChairLifts > 0) append("$expectedChairLifts Sessel")
+            }
+        }
+        else -> "Noch keine Lifte geladen"
     }
+    val elevationPart = maxElevationMeters?.let { " • bis $it m" } ?: ""
+    return liftPart + elevationPart
 }
+
+/** Great-circle distance in meters (haversine) between two WGS84 points. */
+private fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val earthRadiusMeters = 6_371_000.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = sin(dLat / 2.0).pow(2.0) +
+        cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2.0).pow(2.0)
+    return 2.0 * earthRadiusMeters * asin(sqrt(a))
+}
+
+private fun formatSyncTimestamp(epochMs: Long): String =
+    SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY).format(Date(epochMs))

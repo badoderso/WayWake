@@ -1,4 +1,4 @@
-WayWake ist ein komplett lokaler, freier GPS-Wecker im Samsung-Galaxy-One-UI-Design: Er weckt dich rechtzeitig, bevor du deine Bus- oder Bahnhaltestelle verpasst – und seit v4.0.0 auch, bevor deine Ski-Gondel die Bergstation erreicht.
+WayWake ist ein komplett lokaler, freier GPS-Wecker im Samsung-Galaxy-One-UI-Design: Er weckt dich rechtzeitig, bevor du deine Bus- oder Bahnhaltestelle verpasst – und seit v4.1.0 auch, bevor deine Ski-Gondel in über 2.400 Skigebieten weltweit die Bergstation erreicht.
 
 HALTESTELLEN-WECKER (BUS & BAHN)
 - Beliebig viele Weckzonen (50 m bis 15.000 m) um Haltestellen, Bahnhöfe oder beliebige Orte – als variable Vorwarn-Ringe kombinierbar: z. B. 1,2 km sanfte Vibration als Vorwarnung plus 400 m lauter Weck-Alarm.
@@ -7,15 +7,17 @@ HALTESTELLEN-WECKER (BUS & BAHN)
 - Orte direkt aus Google Maps, geo:-Links oder OpenStreetMap teilen – der Editor springt sofort an die Position.
 - Offline-Sprachansage (TTS) mit Haltestellenname, diskretes Kopfhörer-Routing, Schlummern (+1/+2/+5 Min), Home-Screen-Widget und Quick-Settings-Kachel.
 
-SKI-MODUS (NEU IN v4.0.0)
+SKI-MODUS (WELTWEIT SEIT v4.1.0)
 - Weck-Alarm kurz bevor die Gondel oder der Lift die Bergstation erreicht – perfekt zum rechtzeitigen Aussteigen.
 - Barometer-basierte Höhenmessung kombiniert mit GPS: Die Bergfahrt-Erkennung unterscheidet sicher zwischen Auffahrt und Abfahrt (Downhill-Ablehnung, Hysterese, Cooldown).
-- Offline-Liftkatalog mit 30+ beliebten Alpen-Skigebieten (Österreich, Deutschland, Schweiz, Südtirol) inklusive realer Lifte – funktioniert ohne Netzempfang auf der Piste.
+- Weltweiter Skigebiets-Katalog mit über 2.400 Skigebieten auf allen Kontinenten via OpenSkiMap Cloud – inklusive Lift-Statistiken pro Gebiet (Gondeln/Seilbahnen vs. Sessellifte).
+- Automatischer Offline-Cache: Einmal geladen funktioniert der Katalog ohne Netzempfang auf der Piste.
+- Funitel, Funicular, Gondeln, Seil- und Kombibahnen zählen als geschlossene Kabinen (Schutz vor Wind & Kälte); Sessellifte optional zuschaltbar.
 
 ZERO-FREEZE-EDITOR
 - 120-Hz-Slider mit Center-Pin: Beim Ziehen der Radien wird nur die aktive Karte neu gezeichnet, nie der ganze Screen – butterweich auch auf 120-Hz-Displays.
 
 DATENSCHUTZ & LIZENZ
-- 100 % lokal: kein Account, keine Cloud, keine Telemetrie, keine Google Play Services. Standortbestimmung ausschließlich über die Android-System-API (LocationManager), Karten via OpenStreetMap (osmdroid).
+- 100 % lokal: kein Account, keine Telemetrie, keine Google Play Services. Standortbestimmung ausschließlich über die Android-System-API (LocationManager), Karten via OpenStreetMap (osmdroid). Der optionale Ski-Katalog (öffentliche OpenSkiMap-Daten) wird anonym geladen und nur lokal zwischengespeichert – es werden keine Standort- oder Nutzungsdaten übertragen.
 - android:allowBackup="false", strikter HTTPS-Zwang, striktes Input-Sanitizing.
 - Freier Quellcode unter GNU AGPL-3.0-or-later.

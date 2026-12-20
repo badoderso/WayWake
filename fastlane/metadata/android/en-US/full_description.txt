@@ -1,4 +1,4 @@
-WayWake is a fully local, free GPS wake-up alarm in Samsung Galaxy One UI design: it wakes you in time before you miss your bus or train stop – and since v4.0.0 also before your ski gondola reaches the top station.
+WayWake is a fully local, free GPS wake-up alarm in Samsung Galaxy One UI design: it wakes you in time before you miss your bus or train stop – and since v4.1.0 also before your ski gondola reaches the top station in 2,400+ ski resorts worldwide.
 
 STOP WAKE-UP ALARM (BUS & TRAIN)
 - Any number of wake zones (50 m to 15,000 m) around stops, stations or any place – combinable as variable pre-warning rings: e.g. 1.2 km gentle vibration as a pre-warning plus a loud 400 m wake-up alarm.
@@ -7,15 +7,17 @@ STOP WAKE-UP ALARM (BUS & TRAIN)
 - Share places directly from Google Maps, geo: links or OpenStreetMap – the editor jumps straight to the position.
 - Offline speech output (TTS) with stop name, discreet headphone routing, snooze (+1/+2/+5 min), home screen widget and quick settings tile.
 
-SKI MODE (NEW IN v4.0.0)
+SKI MODE (WORLDWIDE SINCE v4.1.0)
 - Wake-up alarm shortly before the gondola or lift reaches the top station – perfect for getting off in time.
 - Barometer-based altitude measurement combined with GPS: the uphill-ride detection reliably distinguishes ascending from descending (downhill rejection, hysteresis, cooldown).
-- Offline lift catalog with 30+ popular Alpine ski resorts (Austria, Germany, Switzerland, South Tyrol) including real lifts – works without network coverage on the slopes.
+- Worldwide ski resort catalog with 2,400+ resorts on all continents via the OpenSkiMap cloud – including per-resort lift statistics (gondolas/cable cars vs. chair lifts).
+- Automatic offline cache: once loaded, the catalog works without network coverage on the slopes.
+- Funitels, funiculars, gondolas, cable cars and mixed lifts count as enclosed cabins (protection against wind & cold); chair lifts can be enabled optionally.
 
 ZERO-FREEZE EDITOR
 - 120 Hz sliders with center pin: dragging radii only redraws the active map, never the whole screen – butter-smooth even on 120 Hz displays.
 
 PRIVACY & LICENSE
-- 100% local: no account, no cloud, no telemetry, no Google Play Services. Location exclusively via the Android system API (LocationManager), maps via OpenStreetMap (osmdroid).
+- 100% local: no account, no telemetry, no Google Play Services. Location exclusively via the Android system API (LocationManager), maps via OpenStreetMap (osmdroid). The optional ski catalog (public OpenSkiMap data) is downloaded anonymously and only cached locally – no location or usage data is transmitted.
 - android:allowBackup="false", strict HTTPS enforcement, strict input sanitizing.
 - Free source code under GNU AGPL-3.0-or-later.
