@@ -1,0 +1,9 @@
+v4.0.0 (version code 6)
+
+New:
+- Ski mode: gondola/lift wake-up alarm with barometric altitude measurement and uphill-ride detection, offline catalog for 30+ Alpine ski resorts
+- Zero-freeze editor: 120 Hz sliders with center pin
+- Variable pre-warning rings around stops
+- In-app updater (standard flavor) with SHA-256 verification
+
+Still: 100% local, no telemetry, GNU AGPL-3.0-or-later.

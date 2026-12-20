@@ -1,0 +1,127 @@
+name: Android CI & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Privacy, Secret & License Guard
+        run: |
+          set -e
+          echo "=== Checking GNU AGPL-3.0 LICENSE ==="
+          test -f LICENSE
+          grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" LICENSE
+          grep -q "Version 3" LICENSE
+
+          echo "=== Checking tracked files for secrets or personal identifiers ==="
+          if git ls-files | grep -iE '\.jks$|\.keystore$|keystore\.properties$|local\.properties$'; then
+            echo "::error::Secret or keystore file is tracked in git!"
+            exit 1
+          fi
+
+          # Exclude this workflow file itself (it holds the regex pattern) and binary assets
+          PII_PATTERN='jonas|jonny-it|hofi|ideapad|geowecker|gmail\.com|/home/|192\.168\.'
+          MATCHES=$(git grep -inE "$PII_PATTERN" -- ':!.github/workflows/android-ci.yml' ':!docs/assets/*' ':!apk/*' ':!gradle/wrapper/*' ':!fastlane/metadata/android/*/images/*' || true)
+          if [ -n "$MATCHES" ]; then
+            echo "::error::Potential PII or legacy identifier found in tracked files:"
+            echo "$MATCHES"
+            exit 1
+          fi
+
+          echo "=== Checking commit author anonymity ==="
+          AUTHOR=$(git log -1 --format='%an <%ae> | %cn <%ce>')
+          echo "HEAD commit identity: $AUTHOR"
+          if echo "$AUTHOR" | grep -iqE 'jonas|jonny|gmail\.com'; then
+            echo "::error::Commit author/committer contains personal identifier!"
+            exit 1
+          fi
+          echo "OK: Privacy, Secret & License Guard passed."
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests and lint (standard flavor)
+        run: ./gradlew testStandardDebugUnitTest lintStandardDebug --no-daemon
+
+      - name: Verify fdroid flavor builds cleanly
+        run: ./gradlew assembleFdroidRelease --no-daemon
+
+      - name: Decode release keystore if secret is configured
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "${{ runner.temp }}/release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed standard release APK
+        if: steps.keystore.outputs.signed == 'true'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleStandardRelease --no-daemon
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk WayWake-v4.0.0.apk
+          sha256sum WayWake-v4.0.0.apk > WayWake-v4.0.0.apk.sha256
+
+          echo "=== Verify anonymous signing certificate (apksigner) ==="
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          CERT_INFO=$("$APKSIGNER" verify --print-certs WayWake-v4.0.0.apk)
+          echo "$CERT_INFO"
+          if echo "$CERT_INFO" | grep -iqE 'jonas|jonny|geowecker|stoppulse'; then
+            echo "::error::Signing certificate contains personal or legacy identifier!"
+            exit 1
+          fi
+
+      - name: Build debug APK fallback (e.g. PR without secrets)
+        if: steps.keystore.outputs.signed != 'true'
+        run: |
+          ./gradlew assembleStandardDebug --no-daemon
+          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk WayWake-v4.0.0.apk
+          sha256sum WayWake-v4.0.0.apk > WayWake-v4.0.0.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WayWake-APK
+          path: |
+            WayWake-v4.0.0.apk
+            WayWake-v4.0.0.apk.sha256
+
+      - name: Attach APK to GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            WayWake-v4.0.0.apk
+            WayWake-v4.0.0.apk.sha256
+          generate_release_notes: true

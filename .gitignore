@@ -1,0 +1,23 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local SDK & Signing Secrets
+local.properties
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# Compiled APKs & Bundles (Release-APK im apk/-Ordner bewusst erlaubt)
+*.apk
+!apk/*.apk
+*.aab
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

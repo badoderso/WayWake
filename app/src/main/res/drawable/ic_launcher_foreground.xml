@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer concentric radar arc -->
+    <path
+        android:pathData="M26.8,41.3 A30,30 0 0 1 81.2,41.3"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.55">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="26.8"
+                android:startY="41.3"
+                android:endX="81.2"
+                android:endY="41.3"
+                android:startColor="#3E91FF"
+                android:endColor="#6BF3FF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Inner concentric radar arc -->
+    <path
+        android:pathData="M36.8,46.0 A19,19 0 0 1 71.2,46.0"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.85">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="36.8"
+                android:startY="46.0"
+                android:endX="71.2"
+                android:endY="46.0"
+                android:startColor="#3E91FF"
+                android:endColor="#6BF3FF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized location pin with cut-out core (evenOdd) -->
+    <path
+        android:pathData="M54,33c-5,0 -9,4 -9,9c0,6.5 9,16 9,16s9,-9.5 9,-16c0,-5 -4,-9 -9,-9zM54,38.5c-1.9,0 -3.5,1.6 -3.5,3.5s1.6,3.5 3.5,3.5s3.5,-1.6 3.5,-3.5s-1.6,-3.5 -3.5,-3.5z"
+        android:fillType="evenOdd">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="33"
+                android:endX="54"
+                android:endY="58"
+                android:startColor="#6BF3FF"
+                android:endColor="#3E91FF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Alpine peak silhouette (rear range, subtle) -->
+    <path
+        android:pathData="M30,74 L36,68 L44,73 L52,66 L60,72 L68,67 L78,74 Z"
+        android:fillAlpha="0.45">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="74"
+                android:endX="78"
+                android:endY="74"
+                android:startColor="#3E91FF"
+                android:endColor="#6BF3FF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Alpine peak silhouette (front range, crisp) -->
+    <path android:pathData="M30,74 L39,64 L46,71 L54,61 L63,70 L70,65 L78,74 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="74"
+                android:endX="78"
+                android:endY="74"
+                android:startColor="#3E91FF"
+                android:endColor="#6BF3FF" />
+        </aapt:attr>
+    </path>
+</vector>

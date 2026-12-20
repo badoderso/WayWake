@@ -1,0 +1,15 @@
+{
+  "_comment": "WayWake - Obtainium import template (1-click updates from GitHub Releases). BEFORE importing: replace every occurrence of OWNER with the real GitHub user or organisation that owns the WayWake repository (example: https://github.com/OWNER/WayWake -> https://github.com/some-org/WayWake). No personal handles are hardcoded on purpose.",
+  "_import": "In Obtainium: Settings -> Import/Export -> Import from file and select this obtainium-config.json. Obtainium then tracks the latest GitHub release of WayWake and offers 1-click updates.",
+  "_requirements": "The GitHub repository must publish releases tagged vX.Y.Z with the release asset WayWake-vX.Y.Z.apk attached (built by .github/workflows/android-ci.yml). The apkFilterRegEx below matches exactly these assets; the SHA-256 file is ignored by Obtainium.",
+  "_flavor": "Use the standard flavor APK (with in-app updater). The fdroid flavor is intended for F-Droid / IzzyOnDroid and has the in-app updater disabled.",
+  "apps": [
+    {
+      "id": "app.waywake",
+      "url": "https://github.com/OWNER/WayWake",
+      "author": "OWNER",
+      "name": "WayWake",
+      "additionalSettings": "{\"trackOnly\": \"false\", \"apkFilterRegEx\": \"WayWake-v.*\\\\.apk\", \"invertAPKFilter\": \"false\", \"autoApkFilterByArch\": \"false\"}"
+    }
+  ]
+}

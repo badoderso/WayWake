@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome version of the WayWake symbol for Android 13+ themed icons
+     (Samsung One UI). Single white color; alpha defines the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer concentric radar arc -->
+    <path
+        android:pathData="M26.8,41.3 A30,30 0 0 1 81.2,41.3"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.55" />
+
+    <!-- Inner concentric radar arc -->
+    <path
+        android:pathData="M36.8,46.0 A19,19 0 0 1 71.2,46.0"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.85" />
+
+    <!-- Stylized location pin with cut-out core (evenOdd) -->
+    <path
+        android:pathData="M54,33c-5,0 -9,4 -9,9c0,6.5 9,16 9,16s9,-9.5 9,-16c0,-5 -4,-9 -9,-9zM54,38.5c-1.9,0 -3.5,1.6 -3.5,3.5s1.6,3.5 3.5,3.5s3.5,-1.6 3.5,-3.5s-1.6,-3.5 -3.5,-3.5z"
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd" />
+
+    <!-- Alpine peak silhouette (rear range, subtle) -->
+    <path
+        android:pathData="M30,74 L36,68 L44,73 L52,66 L60,72 L68,67 L78,74 Z"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.45" />
+
+    <!-- Alpine peak silhouette (front range, crisp) -->
+    <path
+        android:pathData="M30,74 L39,64 L46,71 L54,61 L63,70 L70,65 L78,74 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

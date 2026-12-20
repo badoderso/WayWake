@@ -1,0 +1,9 @@
+v4.0.0 (Version Code 6)
+
+Neu:
+- Ski-Modus: Gondel-/Lift-Wecker mit Barometer-Höhenmessung und Bergfahrt-Erkennung, Offline-Katalog für 30+ Alpen-Skigebiete
+- Zero-Freeze-Editor: 120-Hz-Slider mit Center-Pin
+- Variable Vorwarn-Ringe um Haltestellen
+- In-App-Updater (Standard-Flavor) mit SHA-256-Prüfung
+
+Weiterhin: 100 % lokal, keine Telemetrie, GNU AGPL-3.0-or-later.
