@@ -56,7 +56,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 **In-App-Updater (Flavor `standard`):** Die App prüft auf Wunsch selbst auf neue GitHub-Releases, lädt die APK über HTTPS und verifiziert den **SHA-256-Hash** vor der Installation. Nur der `standard`-Flavor enthält diesen Updater.
 
-**Obtainium:** Importiere [`obtainium-config.json`](obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
+**Obtainium:** Importiere [`config/obtainium-config.json`](config/obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
 
 **F-Droid / IzzyOnDroid (Flavor `fdroid`):** Der `fdroid`-Flavor ist für die Veröffentlichung in F-Droid-kompatiblen Repositories vorbereitet (Fastlane-Metadaten unter `fastlane/metadata/android/`, In-App-Updater deaktiviert — Updates kommen ausschließlich über den Store). Die Metadaten liegen in `de-DE` und `en-US` vor.
 
@@ -108,11 +108,34 @@ Weitere Details siehe [`SECURITY.md`](SECURITY.md) und [`PRIVACY.md`](PRIVACY.md
 
 ---
 
+## Projektstruktur
+
+Eine vollständige Übersicht über Ordner, Pakete und Architektur findest du in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+```text
+app/src/main/java/app/waywake/
+├── data/          # Persistenz & Netzwerk-Überwachung
+│   ├── geo/       # Standort, Nominatim, Geo-Links & Offline-Karten
+│   ├── ski/       # Ski-Katalog, Cloud-Sync & Overpass-Abfrage
+│   └── update/    # In-App-Updater (nur Flavor standard)
+├── engine/        # Reine Kotlin-Logik (Alarm-, Lift- & Höhenauswertung)
+├── model/         # Datenmodelle
+├── receiver/      # BroadcastReceiver
+├── service/       # GPS-Service, Audio-Engine, Widget & QS-Tile
+└── ui/            # Jetpack-Compose-Screens, Komponenten & Theme
+config/            # obtainium-config.json & keystore.properties.example
+docs/              # ARCHITECTURE.md & Assets (Banner, Logo, Screenshots)
+fastlane/          # F-Droid / IzzyOnDroid Store-Metadaten (de-DE, en-US)
+scripts/           # build_global_ski_index.py
+```
+
+---
+
 ## Lokal bauen & signieren
 
 ```bash
 # Optional: eigene Release-Signatur konfigurieren (steht in .gitignore!)
-cp keystore.properties.example keystore.properties
+cp config/keystore.properties.example keystore.properties
 
 # Unit-Tests & Lint (Standard-Flavor)
 ./gradlew testStandardDebugUnitTest lintStandardDebug --no-daemon

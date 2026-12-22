@@ -100,8 +100,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.waywake.data.NominatimGeocoder
-import app.waywake.data.SearchPlace
+import app.waywake.data.geo.NominatimGeocoder
+import app.waywake.data.geo.SearchPlace
 import app.waywake.model.AlarmCategory
 import app.waywake.model.AudioRoutingMode
 import app.waywake.model.GeoAlarmPreset

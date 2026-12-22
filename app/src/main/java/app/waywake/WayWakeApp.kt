@@ -8,9 +8,9 @@ import android.app.NotificationManager
 import android.content.Context
 import app.waywake.data.AlarmRepository
 import app.waywake.data.NetworkMonitor
-import app.waywake.data.NominatimGeocoder
-import app.waywake.data.OfflineMapManager
-import app.waywake.data.SkiRepository
+import app.waywake.data.geo.NominatimGeocoder
+import app.waywake.data.geo.OfflineMapManager
+import app.waywake.data.ski.SkiRepository
 import org.osmdroid.config.Configuration
 import java.io.File
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-package app.waywake.data
+package app.waywake.data.ski
 
 import app.waywake.model.SkiLift
 import app.waywake.model.SkiLiftType

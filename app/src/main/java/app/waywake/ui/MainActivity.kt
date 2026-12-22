@@ -46,15 +46,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import app.waywake.BuildConfig
 import app.waywake.WayWakeApp
-import app.waywake.data.AppUpdater
-import app.waywake.data.FlavorUpdateInstaller
-import app.waywake.data.GeoLinkParser
-import app.waywake.data.LocationFetcher
-import app.waywake.data.NominatimGeocoder
-import app.waywake.data.OfflineTileMath
-import app.waywake.data.OverpassSkiFetcher
-import app.waywake.data.UpdateCheckResult
-import app.waywake.data.UpdateRelease
+import app.waywake.data.update.AppUpdater
+import app.waywake.data.update.FlavorUpdateInstaller
+import app.waywake.data.geo.GeoLinkParser
+import app.waywake.data.geo.LocationFetcher
+import app.waywake.data.geo.NominatimGeocoder
+import app.waywake.data.geo.OfflineTileMath
+import app.waywake.data.ski.OverpassSkiFetcher
+import app.waywake.data.update.UpdateCheckResult
+import app.waywake.data.update.UpdateRelease
 import app.waywake.engine.AlarmScheduleController
 import app.waywake.model.AppThemeMode
 import app.waywake.model.GeoAlarmPreset
@@ -824,7 +824,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Synchronizes the global cloud ski resort catalog (2.400+ resorts)
-     * via [app.waywake.data.SkiRepository.syncGlobalCatalogFromCloud].
+     * via [app.waywake.data.ski.SkiRepository.syncGlobalCatalogFromCloud].
      * The blocking call runs on Dispatchers.IO; progress callbacks hop back
      * to the Main thread before touching Compose state.
      */
