@@ -19,7 +19,7 @@ ZERO-FREEZE-EDITOR
 
 DATENSCHUTZ & LIZENZ
 - Kein Account, keine Telemetrie, keine Google Play Services, kein eigener Server. Standortbestimmung ausschließlich über die Android-System-API (LocationManager), Presets und Verläufe bleiben lokal.
-- Optionale Online-Funktionen verbinden sich direkt mit OpenStreetMap (tile.openstreetmap.org, nominatim.openstreetmap.org), Overpass API und OpenSkiMap (Details in PRIVACY.md).
+- Optionale Online-Funktionen verbinden sich direkt mit OpenStreetMap (tile.openstreetmap.org, nominatim.openstreetmap.org), Overpass API und OpenSkiMap (Details in docs/PRIVACY.md).
 - Kartendaten & Ski-Katalog: © OpenStreetMap contributors / OpenSkiMap (ODbL).
 - android:allowBackup="false", strikter HTTPS-Zwang, striktes Input-Sanitizing.
 - Freier Quellcode unter GNU AGPL-3.0-or-later. Unabhängiges Open-Source-Projekt (nicht verbunden mit Samsung oder Google).

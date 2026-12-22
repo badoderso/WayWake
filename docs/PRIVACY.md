@@ -32,4 +32,4 @@ Du kannst alle lokal gespeicherten Daten jederzeit in den Android-Systemeinstell
 
 ## 5. Kontakt & Quellcode
 Quellcode und Issue-Tracker: https://github.com/badoderso/WayWake  
-Sicherheitslücken: siehe [`SECURITY.md`](SECURITY.md).
+Sicherheitslücken: siehe [`.github/SECURITY.md`](../.github/SECURITY.md).

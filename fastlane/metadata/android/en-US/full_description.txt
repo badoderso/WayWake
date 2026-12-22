@@ -19,7 +19,7 @@ ZERO-FREEZE EDITOR
 
 PRIVACY & LICENSE
 - No account, no telemetry, no Google Play Services, no proprietary backend. Location exclusively via the Android system API (LocationManager); presets and history stay local.
-- Optional online features connect directly to OpenStreetMap (tile.openstreetmap.org, nominatim.openstreetmap.org), Overpass API and OpenSkiMap (see PRIVACY.md).
+- Optional online features connect directly to OpenStreetMap (tile.openstreetmap.org, nominatim.openstreetmap.org), Overpass API and OpenSkiMap (see docs/PRIVACY.md).
 - Map data & ski catalog: © OpenStreetMap contributors / OpenSkiMap (ODbL).
 - android:allowBackup="false", strict HTTPS enforcement, strict input sanitizing.
 - Free source code under GNU AGPL-3.0-or-later. Independent open-source project (not affiliated with Samsung or Google).

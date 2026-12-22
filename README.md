@@ -46,7 +46,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 | Quelle | Verfügbar | Flavor | Updates | Anmerkung |
 | :---: | :---: | :---: | :---: | :---: |
 | **GitHub Releases** (empfohlen) | Ja | `standard` | In-App-Updater + manueller Download | Signierte APK + SHA-256-Datei bei jedem Release |
-| **Obtainium** | Ja | `standard` | automatisch, 1-Klick-Update | Via `config/obtainium-config.json` importierbar |
+| **Obtainium** | Ja | `standard` | automatisch, 1-Klick-Update | Via `docs/config/obtainium-config.json` importierbar |
 | **F-Droid** | Ja | `fdroid` | über den Store | In-App-Updater deaktiviert, Fastlane-Metadaten in `de-DE` & `en-US` |
 | **IzzyOnDroid** | Ja | `fdroid` | über den Store | Gleiches Repo wie F-Droid, schnellere Update-Zyklen |
 | **Google Play Store** | Nein | — | — | Bewusst nicht veröffentlicht: WayWake kommt ohne Google Play Services aus; ein Play-Developer-Konto widerspräche dem anonymen FOSS-Ansatz |
@@ -56,7 +56,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 **In-App-Updater (Flavor `standard`):** Die App prüft auf Wunsch selbst auf neue GitHub-Releases, lädt die APK über HTTPS und verifiziert den **SHA-256-Hash** vor der Installation. Nur der `standard`-Flavor enthält diesen Updater.
 
-**Obtainium:** Importiere [`config/obtainium-config.json`](config/obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
+**Obtainium:** Importiere [`docs/config/obtainium-config.json`](docs/config/obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
 
 **F-Droid / IzzyOnDroid (Flavor `fdroid`):** Der `fdroid`-Flavor ist für die Veröffentlichung in F-Droid-kompatiblen Repositories vorbereitet (Fastlane-Metadaten unter `fastlane/metadata/android/`, In-App-Updater deaktiviert — Updates kommen ausschließlich über den Store). Die Metadaten liegen in `de-DE` und `en-US` vor.
 
@@ -97,9 +97,9 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 ## Sicherheit & Datenschutz-Garantie
 
-Weitere Details siehe [`SECURITY.md`](SECURITY.md) und [`PRIVACY.md`](PRIVACY.md).
+Weitere Details siehe [`.github/SECURITY.md`](.github/SECURITY.md) und [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
-- **Kein Account, keine Telemetrie, kein eigener Server.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben lokal auf dem Gerät. Optionale Online-Funktionen (Kartenkacheln via `tile.openstreetmap.org`, Ortssuche/Reverse-Geocoding via `nominatim.openstreetmap.org`, Ski-Lifte via Overpass, Ski-Katalog via OpenSkiMap, In-App-Updater via GitHub) verbinden sich direkt per HTTPS mit den jeweiligen Drittanbietern — Details siehe [`PRIVACY.md`](PRIVACY.md).
+- **Kein Account, keine Telemetrie, kein eigener Server.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben lokal auf dem Gerät. Optionale Online-Funktionen (Kartenkacheln via `tile.openstreetmap.org`, Ortssuche/Reverse-Geocoding via `nominatim.openstreetmap.org`, Ski-Lifte via Overpass, Ski-Katalog via OpenSkiMap, In-App-Updater via GitHub) verbinden sich direkt per HTTPS mit den jeweiligen Drittanbietern — Details siehe [`docs/PRIVACY.md`](docs/PRIVACY.md).
 - **`android:allowBackup="false"`** — Sensible Wohnort-, Pendel- und Ski-GPS-Daten werden nicht per Cloud- oder ADB-Backup exportiert.
 - **Strikter HTTPS-Zwang** — `network_security_config.xml` mit `cleartextTrafficPermitted="false"` und ausschließlichem Vertrauen in System-Stammzertifikate.
 - **Input- & URI-Sanitizing (`InputSanitizer`)** — Strikte Grenzen für Koordinaten, Radien, Stringlängen, Klingelton-URIs, HTTP-Antworten (`256 KB`) und JSON-Imports (`512 KB`).
@@ -113,20 +113,11 @@ Weitere Details siehe [`SECURITY.md`](SECURITY.md) und [`PRIVACY.md`](PRIVACY.md
 Eine vollständige Übersicht über Ordner, Pakete und Architektur findest du in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```text
-app/src/main/java/app/waywake/
-├── data/          # Persistenz & Netzwerk-Überwachung
-│   ├── geo/       # Standort, Nominatim, Geo-Links & Offline-Karten
-│   ├── ski/       # Ski-Katalog, Cloud-Sync & Overpass-Abfrage
-│   └── update/    # In-App-Updater (nur Flavor standard)
-├── engine/        # Reine Kotlin-Logik (Alarm-, Lift- & Höhenauswertung)
-├── model/         # Datenmodelle
-├── receiver/      # BroadcastReceiver
-├── service/       # GPS-Service, Audio-Engine, Widget & QS-Tile
-└── ui/            # Jetpack-Compose-Screens, Komponenten & Theme
-config/            # obtainium-config.json & keystore.properties.example
-docs/              # ARCHITECTURE.md & Assets (Banner, Logo, Screenshots)
+.github/           # Workflows, Templates, CONTRIBUTING.md, SECURITY.md & Ski-Index-Skript
+app/               # Android-App (main, standard, fdroid, test)
+docs/              # ARCHITECTURE.md, PRIVACY.md, NOTICE, assets/ & config/
 fastlane/          # F-Droid / IzzyOnDroid Store-Metadaten (de-DE, en-US)
-scripts/           # build_global_ski_index.py
+gradle/            # Gradle-Wrapper
 ```
 
 ---
@@ -135,7 +126,7 @@ scripts/           # build_global_ski_index.py
 
 ```bash
 # Optional: eigene Release-Signatur konfigurieren (steht in .gitignore!)
-cp config/keystore.properties.example keystore.properties
+cp docs/config/keystore.properties.example keystore.properties
 
 # Unit-Tests & Lint (Standard-Flavor)
 ./gradlew testStandardDebugUnitTest lintStandardDebug --no-daemon
@@ -157,5 +148,5 @@ Alternativ können die Signaturwerte über die Umgebungsvariablen `KEYSTORE_FILE
   - Du darfst WayWake frei nutzen, untersuchen, verändern und weitergeben.
   - **Jede Weiterentwicklung, jeder Fork und jede abgeleitete Version** — einschließlich Modifikationen, die über ein Netzwerk oder als Dienst bereitgestellt werden — **muss ebenfalls öffentlich unter der GNU AGPL-3.0-or-later bereitgestellt werden.**
   - Lizenz- und Urheberrechtshinweise müssen erhalten bleiben.
-- **Kartendaten & Ski-Katalog:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) / OpenSkiMap, lizenziert unter der **Open Database License (ODbL)** (getrennt vom App-Quellcode). Details siehe [`NOTICE`](NOTICE).
+- **Kartendaten & Ski-Katalog:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) / OpenSkiMap, lizenziert unter der **Open Database License (ODbL)** (getrennt vom App-Quellcode). Details siehe [`docs/NOTICE`](docs/NOTICE).
 - **Markenhinweis:** WayWake ist ein unabhängiges Open-Source-Projekt und steht in keiner Verbindung zu Samsung Electronics oder Google LLC. Produktnamen dienen ausschließlich beschreibenden Zwecken (z. B. Akku-Optimierungshinweise).

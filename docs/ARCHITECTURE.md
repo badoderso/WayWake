@@ -6,7 +6,7 @@ Diese Übersicht beschreibt die aufgeräumte Ordner- und Paketstruktur von WayWa
 
 ```text
 WayWake/
-├── apk/                        # Signierte Release-APK + SHA-256-Prüfsumme
+├── .github/                    # Workflows, Templates, scripts/, CONTRIBUTING.md & SECURITY.md
 ├── app/
 │   └── src/
 │       ├── main/               # Gemeinsamer App-Code, Ressourcen & Assets
@@ -25,18 +25,16 @@ WayWake/
 │       ├── standard/           # Flavor mit In-App-Updater (GitHub Releases)
 │       ├── fdroid/             # Flavor ohne In-App-Updater (F-Droid / IzzyOnDroid)
 │       └── test/               # Unit-Tests (spiegeln die Hauptpakete)
-├── config/                     # Vorlagen (keystore.properties.example, obtainium-config.json)
 ├── docs/
 │   ├── ARCHITECTURE.md         # Diese Datei
-│   └── assets/                 # Banner, Logo & Screenshots
+│   ├── NOTICE                  # Drittanbieter-, ODbL- & Markenhinweise
+│   ├── PRIVACY.md              # Datenschutzerklärung & optionale Drittanbieter
+│   ├── assets/                 # Banner, Logo & Screenshots
+│   └── config/                 # Vorlagen (keystore.properties.example, obtainium-config.json)
 ├── fastlane/metadata/android/  # Store-Metadaten für F-Droid / IzzyOnDroid (de-DE, en-US)
-├── scripts/                    # Hilfsskripte (build_global_ski_index.py)
-├── .github/workflows/          # Android CI & Release + wöchentliches Ski-Index-Update
+├── gradle/                     # Gradle-Wrapper
+├── .gitignore
 ├── LICENSE                     # GNU AGPL-3.0-or-later (Quellcode)
-├── NOTICE                      # Drittanbieter-, ODbL- & Markenhinweise
-├── PRIVACY.md                  # Datenschutzerklärung & optionale Drittanbieter
-├── SECURITY.md                 # Sicherheitskonzept & Meldeweg
-├── CONTRIBUTING.md             # Hinweise für Beiträge
 └── README.md                   # Projektübersicht
 ```
 
@@ -56,4 +54,5 @@ flowchart LR
 
 - **Pure Kotlin in `engine/`**: Alle Alarm- und Lift-Bewertungen (`GeoAlarmEvaluator`, `SkiLiftEvaluator`, `AltitudeTracker`, `AlarmScheduleController`) sind Android-frei und direkt über JUnit testbar.
 - **Klare Flavor-Trennung**: Nur `app/src/standard/` enthält die APK-Installation für den In-App-Updater; `app/src/fdroid/` stellt einen No-Op-Stub bereit, damit F-Droid-Builds ohne Self-Updater sauber durchlaufen.
-- **Strikt getrenntes Recht**: Quellcode (`AGPL-3.0-or-later`) und gebündelter Ski-Katalog (`global_ski_resorts.json.gz`, `ODbL`) sind in `LICENSE` und `NOTICE` sauber getrennt dokumentiert.
+- **Strikt getrenntes Recht**: Quellcode (`AGPL-3.0-or-later`) und gebündelter Ski-Katalog (`global_ski_resorts.json.gz`, `ODbL`) sind in `LICENSE` und `docs/NOTICE` sauber getrennt dokumentiert.
+- **Keine Binärdateien im `main`-Branch**: Signierte APKs + SHA-256-Dateien hängen ausschließlich an den GitHub Releases (`android-ci.yml`).

@@ -22,7 +22,7 @@ jobs:
           python-version: '3.x'
 
       - name: Build global ski index
-        run: python3 scripts/build_global_ski_index.py
+        run: python3 .github/scripts/build_global_ski_index.py
 
       - name: Check for real content changes
         id: check
