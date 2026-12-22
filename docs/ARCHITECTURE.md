@@ -35,7 +35,8 @@ WayWake/
 ├── gradle/                     # Gradle-Wrapper
 ├── .gitignore
 ├── LICENSE                     # GNU AGPL-3.0-or-later (Quellcode)
-└── README.md                   # Projektübersicht
+├── README.md                   # Projektübersicht
+└── WayWake-v4.2.0.apk          # Signierte Release-APK (auch unter GitHub Releases)
 ```
 
 ## Architekturprinzipien
@@ -55,4 +56,4 @@ flowchart LR
 - **Pure Kotlin in `engine/`**: Alle Alarm- und Lift-Bewertungen (`GeoAlarmEvaluator`, `SkiLiftEvaluator`, `AltitudeTracker`, `AlarmScheduleController`) sind Android-frei und direkt über JUnit testbar.
 - **Klare Flavor-Trennung**: Nur `app/src/standard/` enthält die APK-Installation für den In-App-Updater; `app/src/fdroid/` stellt einen No-Op-Stub bereit, damit F-Droid-Builds ohne Self-Updater sauber durchlaufen.
 - **Strikt getrenntes Recht**: Quellcode (`AGPL-3.0-or-later`) und gebündelter Ski-Katalog (`global_ski_resorts.json.gz`, `ODbL`) sind in `LICENSE` und `docs/NOTICE` sauber getrennt dokumentiert.
-- **Keine Binärdateien im `main`-Branch**: Signierte APKs + SHA-256-Dateien hängen ausschließlich an den GitHub Releases (`android-ci.yml`).
+- **Release-APK**: Die signierte aktuelle APK (`WayWake-v4.2.0.apk`) liegt direkt im Repository-Root und zusätzlich inkl. SHA-256-Prüfsumme an den GitHub Releases (`android-ci.yml`).

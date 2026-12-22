@@ -35,7 +35,7 @@ jobs:
 
           # Exclude this workflow file itself (it holds the regex pattern) and binary assets
           PII_PATTERN='jonas|jonny-it|hofi|ideapad|geowecker|gmail\.com|/home/|192\.168\.'
-          MATCHES=$(git grep -inE "$PII_PATTERN" -- ':!.github/workflows/android-ci.yml' ':!docs/assets/*' ':!apk/*' ':!gradle/wrapper/*' ':!fastlane/metadata/android/*/images/*' || true)
+          MATCHES=$(git grep -inE "$PII_PATTERN" -- ':!.github/workflows/android-ci.yml' ':!docs/assets/*' ':!apk/*' ':!*.apk' ':!gradle/wrapper/*' ':!fastlane/metadata/android/*/images/*' || true)
           if [ -n "$MATCHES" ]; then
             echo "::error::Potential PII or legacy identifier found in tracked files:"
             echo "$MATCHES"
