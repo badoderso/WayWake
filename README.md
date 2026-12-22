@@ -46,7 +46,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 | Quelle | Verfügbar | Flavor | Updates | Anmerkung |
 | :---: | :---: | :---: | :---: | :---: |
 | **GitHub Releases** (empfohlen) | Ja | `standard` | In-App-Updater + manueller Download | Signierte APK + SHA-256-Datei bei jedem Release |
-| **Obtainium** | Ja | `standard` | automatisch, 1-Klick-Update | Via `obtainium-config.json` importierbar |
+| **Obtainium** | Ja | `standard` | automatisch, 1-Klick-Update | Via `config/obtainium-config.json` importierbar |
 | **F-Droid** | Ja | `fdroid` | über den Store | In-App-Updater deaktiviert, Fastlane-Metadaten in `de-DE` & `en-US` |
 | **IzzyOnDroid** | Ja | `fdroid` | über den Store | Gleiches Repo wie F-Droid, schnellere Update-Zyklen |
 | **Google Play Store** | Nein | — | — | Bewusst nicht veröffentlicht: WayWake kommt ohne Google Play Services aus; ein Play-Developer-Konto widerspräche dem anonymen FOSS-Ansatz |
