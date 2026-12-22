@@ -141,8 +141,9 @@ class OfflineMapManager(context: Context) {
      * Pre-downloads OSM tiles for the given bounds into osmdroid's file cache
      * so the area works fully offline afterwards.
      *
-     * Tiles are fetched sequentially with an 80 ms delay between requests
-     * (friendly to the OSM tile server) and stored as
+     * Tiles are fetched sequentially with a 250 ms delay between requests
+     * (friendly to the OSM tile server; keep bounds small to respect the
+     * OpenStreetMap Tile Usage Policy) and stored as
      * `Mapnik/<z>/<x>/<y>.png.tile` — the exact layout osmdroid's
      * [org.osmdroid.tileprovider.modules.MapTileFilesystemProvider] reads
      * natively (tileCache/<sourceName>/<z>/<x>/<y>.png.tile, MAPNIK source
@@ -190,7 +191,7 @@ class OfflineMapManager(context: Context) {
                 break
             }
             onProgress(done, total)
-            delay(80L) // rate-limit: be a friendly OSM tile client
+            delay(250L) // rate-limit: be a friendly OSM tile client
         }
 
         if (done == 0 && failure != null) Result.failure(failure)
@@ -234,6 +235,6 @@ class OfflineMapManager(context: Context) {
     }
 
     private companion object {
-        const val USER_AGENT = "WayWakeAndroid/4.2"
+        const val USER_AGENT = "WayWakeAndroid/4.2 (+https://github.com/badoderso/WayWake)"
     }
 }

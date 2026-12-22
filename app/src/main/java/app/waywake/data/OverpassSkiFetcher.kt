@@ -28,7 +28,7 @@ import kotlin.math.sqrt
  */
 object OverpassSkiFetcher {
 
-    private const val USER_AGENT = "WayWakeAndroid/4.1"
+    private const val USER_AGENT = "WayWakeAndroid/4.2 (+https://github.com/badoderso/WayWake)"
     private const val TIMEOUT_MS = 15_000
     const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
     private const val EARTH_RADIUS_METERS = 6_371_000.0

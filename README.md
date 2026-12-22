@@ -5,7 +5,7 @@
 <h1 align="center">WayWake</h1>
 
 <p align="center">
-  <strong>100 % FOSS GPS-Wecker im Samsung Galaxy One UI Design — nie wieder deine Haltestelle oder Ski-Gondel verschlafen.</strong>
+  <strong>FOSS GPS-Wecker im modernen AMOLED-Einhand-Design — nie wieder deine Haltestelle oder Ski-Gondel verschlafen.</strong>
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Lizenz-GNU%20AGPLv3-E53935?style=for-the-badge" alt="GNU AGPLv3" />
   <img src="https://img.shields.io/badge/Pure-FOSS-0A4FD6?style=for-the-badge" alt="Pure FOSS" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin / Jetpack Compose" />
-  <img src="https://img.shields.io/badge/100%25-Lokal-34D399?style=for-the-badge" alt="100% lokal" />
+  <img src="https://img.shields.io/badge/No-Telemetry-34D399?style=for-the-badge" alt="Keine Telemetrie" />
 </p>
 
 ---
@@ -56,7 +56,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 **In-App-Updater (Flavor `standard`):** Die App prüft auf Wunsch selbst auf neue GitHub-Releases, lädt die APK über HTTPS und verifiziert den **SHA-256-Hash** vor der Installation. Nur der `standard`-Flavor enthält diesen Updater.
 
-**Obtainium:** Importiere [`obtainium-config.json`](obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Vorher im Template den Platzhalter `OWNER` durch den echten GitHub-Owner des Repositories ersetzen. Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
+**Obtainium:** Importiere [`obtainium-config.json`](obtainium-config.json) in Obtainium (*Settings → Import/Export → Import from file*). Obtainium prüft dann automatisch auf neue Releases und bietet 1-Klick-Updates.
 
 **F-Droid / IzzyOnDroid (Flavor `fdroid`):** Der `fdroid`-Flavor ist für die Veröffentlichung in F-Droid-kompatiblen Repositories vorbereitet (Fastlane-Metadaten unter `fastlane/metadata/android/`, In-App-Updater deaktiviert — Updates kommen ausschließlich über den Store). Die Metadaten liegen in `de-DE` und `en-US` vor.
 
@@ -75,7 +75,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 - **Sicherheits-Timer (Fallback)** — Optionaler Timer (`15–60 Min`), der sicher weckt, selbst wenn GPS gar keinen Fix bekommt.
 - **Google Maps / `geo:` / OSM teilen** — Teile Orte oder Links direkt an WayWake; der Editor springt sofort an die Position.
 - **Offline-Sprachansage (TTS Deutsch) & Lautstärke-Anhebung** — Liest optional den Haltestellen-Namen vor und hebt `STREAM_ALARM` beim Wecken sauber an (stellt danach automatisch wieder zurück).
-- **Samsung Galaxy One UI Design** — AMOLED-Dunkel (`#000000`), Pearl-Hell (`#F2F2F5`), **AMOLED-Dunkle Kartenkacheln**, `26dp` Squircle-Cards, Sticky Bottom Action Bar und Progressive Disclosure.
+- **Modernes AMOLED-Einhand-Design** — AMOLED-Dunkel (`#000000`), Pearl-Hell (`#F2F2F5`), **AMOLED-Dunkle Kartenkacheln**, `26dp` Squircle-Cards, Sticky Bottom Action Bar und Progressive Disclosure.
 - **Geführter Einrichtungs-Assistent, Smart Auto-Arm-on-Exit & Undo-Löschen** — Keine vergessenen Berechtigungen, kein sofortiger Fehlalarm an der Haltestelle, Löschen mit *„Rückgängig“*.
 - **Eingebauter Busfahrt-Simulator (`⋮ → Fahrt simulieren`)** — Testet jedes Preset in ~12 Sekunden inkl. Live-ETA, Vorwarnung und Vollbild-Weck-Alarm.
 - **Diskretes Kopfhörer-Routing & Lautstärketaste = Schlummern** — Klingelt bei verbundenen Kopfhörern diskret über `USAGE_MEDIA` (sonst Lautsprecher-Fallback über `USAGE_ALARM`), plus `+1 / +2 / +5 Min` Schlummern.
@@ -85,7 +85,7 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 ## Screenshots (Android 15)
 
-| Setup-Assistent | Presets (Smart Auto-Arm) | Editor (One UI) |
+| Setup-Assistent | Presets (Smart Auto-Arm) | Editor (AMOLED / Hell) |
 | :---: | :---: | :---: |
 | <img src="docs/assets/screenshots/setup.png" width="240" alt="Setup-Assistent" /> | <img src="docs/assets/screenshots/home.png" width="240" alt="Home" /> | <img src="docs/assets/screenshots/editor.png" width="240" alt="Editor" /> |
 
@@ -97,9 +97,9 @@ Online-Dienste (Nominatim-Suche, OpenSkiMap-Cloud, In-App-Updates) sind ab v4.2.
 
 ## Sicherheit & Datenschutz-Garantie
 
-Weitere Details siehe [`SECURITY.md`](SECURITY.md).
+Weitere Details siehe [`SECURITY.md`](SECURITY.md) und [`PRIVACY.md`](PRIVACY.md).
 
-- **100 % lokal, kein Account, keine Telemetrie.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben auf dem Gerät. Der optionale Ski-Katalog (öffentliche OpenSkiMap-Daten) wird anonym geladen und automatisch offline zwischengespeichert — es werden keine Standort- oder Nutzungsdaten übertragen.
+- **Kein Account, keine Telemetrie, kein eigener Server.** Alle Presets, Verläufe, Ski-Daten und Einstellungen verbleiben lokal auf dem Gerät. Optionale Online-Funktionen (Kartenkacheln via `tile.openstreetmap.org`, Ortssuche/Reverse-Geocoding via `nominatim.openstreetmap.org`, Ski-Lifte via Overpass, Ski-Katalog via OpenSkiMap, In-App-Updater via GitHub) verbinden sich direkt per HTTPS mit den jeweiligen Drittanbietern — Details siehe [`PRIVACY.md`](PRIVACY.md).
 - **`android:allowBackup="false"`** — Sensible Wohnort-, Pendel- und Ski-GPS-Daten werden nicht per Cloud- oder ADB-Backup exportiert.
 - **Strikter HTTPS-Zwang** — `network_security_config.xml` mit `cleartextTrafficPermitted="false"` und ausschließlichem Vertrauen in System-Stammzertifikate.
 - **Input- & URI-Sanitizing (`InputSanitizer`)** — Strikte Grenzen für Koordinaten, Radien, Stringlängen, Klingelton-URIs, HTTP-Antworten (`256 KB`) und JSON-Imports (`512 KB`).
@@ -128,11 +128,11 @@ Alternativ können die Signaturwerte über die Umgebungsvariablen `KEYSTORE_FILE
 
 ---
 
-## Lizenz (GNU AGPL-3.0-or-later)
+## Lizenz, Kartendaten & Hinweise
 
-Dieses Projekt steht unter der **[GNU Affero General Public License v3.0 or later](LICENSE)** (starkes Copyleft).
-
-**Das bedeutet:**
-- Du darfst WayWake frei nutzen, untersuchen, verändern und weitergeben.
-- **Jede Weiterentwicklung, jeder Fork und jede abgeleitete Version** — einschließlich Modifikationen, die über ein Netzwerk oder als Dienst bereitgestellt werden — **muss ebenfalls öffentlich unter der GNU AGPL-3.0-or-later bereitgestellt werden.**
-- Lizenz- und Urheberrechtshinweise müssen erhalten bleiben.
+- **Quellcode:** **[GNU Affero General Public License v3.0 or later](LICENSE)** (starkes Copyleft).
+  - Du darfst WayWake frei nutzen, untersuchen, verändern und weitergeben.
+  - **Jede Weiterentwicklung, jeder Fork und jede abgeleitete Version** — einschließlich Modifikationen, die über ein Netzwerk oder als Dienst bereitgestellt werden — **muss ebenfalls öffentlich unter der GNU AGPL-3.0-or-later bereitgestellt werden.**
+  - Lizenz- und Urheberrechtshinweise müssen erhalten bleiben.
+- **Kartendaten & Ski-Katalog:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) / OpenSkiMap, lizenziert unter der **Open Database License (ODbL)** (getrennt vom App-Quellcode). Details siehe [`NOTICE`](NOTICE).
+- **Markenhinweis:** WayWake ist ein unabhängiges Open-Source-Projekt und steht in keiner Verbindung zu Samsung Electronics oder Google LLC. Produktnamen dienen ausschließlich beschreibenden Zwecken (z. B. Akku-Optimierungshinweise).

@@ -48,7 +48,7 @@ class WayWakeApp : Application() {
         val tileDir = File(baseDir, "tiles")
         tileDir.mkdirs()
         Configuration.getInstance().apply {
-            userAgentValue = "WayWake/4.2"
+            userAgentValue = "WayWakeAndroid/4.2 (+https://github.com/badoderso/WayWake)"
             osmdroidBasePath = baseDir
             osmdroidTileCache = tileDir
             // Tuned for smooth 120 Hz panning: a few more download/filesystem

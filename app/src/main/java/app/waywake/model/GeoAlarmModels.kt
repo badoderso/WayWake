@@ -142,7 +142,7 @@ data class ZoneRuntimeState(
 
 @Serializable
 enum class AppThemeMode(val label: String) {
-    SYSTEM("System (One UI)"),
+    SYSTEM("System"),
     DARK("Dunkel (AMOLED)"),
     LIGHT("Hell")
 }

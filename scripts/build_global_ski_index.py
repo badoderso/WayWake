@@ -18,7 +18,7 @@ import sys
 import urllib.request
 
 SOURCE_URL = "https://tiles.openskimap.org/geojson/ski_areas.geojson"
-USER_AGENT = "WayWakeIndexBuilder/4.1"
+USER_AGENT = "WayWakeIndexBuilder/4.2 (+https://github.com/badoderso/WayWake)"
 OUTPUT_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "app", "src", "main", "assets", "global_ski_resorts.json.gz",

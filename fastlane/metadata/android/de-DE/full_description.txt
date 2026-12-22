@@ -1,4 +1,4 @@
-WayWake ist ein komplett lokaler, freier GPS-Wecker im Samsung-Galaxy-One-UI-Design: Er weckt dich rechtzeitig, bevor du deine Bus- oder Bahnhaltestelle verpasst – und seit v4.1.0 auch, bevor deine Ski-Gondel in über 2.400 Skigebieten weltweit die Bergstation erreicht.
+WayWake ist ein freier, datenschutzfreundlicher GPS-Wecker im modernen AMOLED-Einhand-Design: Er weckt dich rechtzeitig, bevor du deine Bus- oder Bahnhaltestelle verpasst – und seit v4.1.0 auch, bevor deine Ski-Gondel in über 2.400 Skigebieten weltweit die Bergstation erreicht.
 
 HALTESTELLEN-WECKER (BUS & BAHN)
 - Beliebig viele Weckzonen (50 m bis 15.000 m) um Haltestellen, Bahnhöfe oder beliebige Orte – als variable Vorwarn-Ringe kombinierbar: z. B. 1,2 km sanfte Vibration als Vorwarnung plus 400 m lauter Weck-Alarm.
@@ -18,6 +18,8 @@ ZERO-FREEZE-EDITOR
 - 120-Hz-Slider mit Center-Pin: Beim Ziehen der Radien wird nur die aktive Karte neu gezeichnet, nie der ganze Screen – butterweich auch auf 120-Hz-Displays.
 
 DATENSCHUTZ & LIZENZ
-- 100 % lokal: kein Account, keine Telemetrie, keine Google Play Services. Standortbestimmung ausschließlich über die Android-System-API (LocationManager), Karten via OpenStreetMap (osmdroid). Der optionale Ski-Katalog (öffentliche OpenSkiMap-Daten) wird anonym geladen und nur lokal zwischengespeichert – es werden keine Standort- oder Nutzungsdaten übertragen.
+- Kein Account, keine Telemetrie, keine Google Play Services, kein eigener Server. Standortbestimmung ausschließlich über die Android-System-API (LocationManager), Presets und Verläufe bleiben lokal.
+- Optionale Online-Funktionen verbinden sich direkt mit OpenStreetMap (tile.openstreetmap.org, nominatim.openstreetmap.org), Overpass API und OpenSkiMap (Details in PRIVACY.md).
+- Kartendaten & Ski-Katalog: © OpenStreetMap contributors / OpenSkiMap (ODbL).
 - android:allowBackup="false", strikter HTTPS-Zwang, striktes Input-Sanitizing.
-- Freier Quellcode unter GNU AGPL-3.0-or-later.
+- Freier Quellcode unter GNU AGPL-3.0-or-later. Unabhängiges Open-Source-Projekt (nicht verbunden mit Samsung oder Google).

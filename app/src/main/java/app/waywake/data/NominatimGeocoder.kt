@@ -2,6 +2,7 @@
 package app.waywake.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,7 +26,25 @@ data class SearchPlace(
 
 object NominatimGeocoder {
 
-    private const val USER_AGENT = "WayWakeAndroid/4.2"
+    private const val USER_AGENT = "WayWakeAndroid/4.2 (+https://github.com/badoderso/WayWake)"
+    private const val MIN_REQUEST_INTERVAL_MS = 1_100L
+    @Volatile
+    private var lastRequestAtMs = 0L
+
+    private suspend fun awaitRateLimit() {
+        val waitMs = synchronized(cacheLock) {
+            val now = System.currentTimeMillis()
+            val remaining = MIN_REQUEST_INTERVAL_MS - (now - lastRequestAtMs)
+            if (remaining <= 0L) {
+                lastRequestAtMs = now
+                0L
+            } else {
+                lastRequestAtMs = now + remaining
+                remaining
+            }
+        }
+        if (waitMs > 0L) delay(waitMs)
+    }
     private const val MAX_QUERY_LENGTH = 120
     private const val MAX_RESPONSE_BYTES = 256 * 1024
     private const val TIMEOUT_MS = 5_000
@@ -185,6 +204,7 @@ object NominatimGeocoder {
 
         var connection: HttpURLConnection? = null
         try {
+            awaitRateLimit()
             val encoded = URLEncoder.encode(trimmed, "UTF-8")
             val url = URL(
                 "https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&q=$encoded"
@@ -237,6 +257,7 @@ object NominatimGeocoder {
 
         var connection: HttpURLConnection? = null
         try {
+            awaitRateLimit()
             val url = URL(
                 "https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&lat=$lat&lon=$lon"
             )

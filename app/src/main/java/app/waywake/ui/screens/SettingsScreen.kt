@@ -613,21 +613,31 @@ fun SettingsScreen(
         }
 
         item {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Icon(
-                    Icons.Default.BatteryChargingFull,
-                    contentDescription = null,
-                    tint = GeoColors.TextMuted,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(Modifier.width(6.dp))
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.BatteryChargingFull,
+                        contentDescription = null,
+                        tint = GeoColors.TextMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "WayWake v${BuildConfig.VERSION_NAME} • GNU AGPLv3 • Ohne Telemetrie",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GeoColors.TextMuted
+                    )
+                }
                 Text(
-                    text = "WayWake v${BuildConfig.VERSION_NAME} • GNU AGPLv3 • 100 % lokal",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "Kartendaten & Ski-Katalog: © OpenStreetMap contributors / OpenSkiMap (ODbL)",
+                    style = MaterialTheme.typography.labelSmall,
                     color = GeoColors.TextMuted
                 )
             }

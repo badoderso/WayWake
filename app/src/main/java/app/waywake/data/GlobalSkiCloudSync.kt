@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
 
 const val OPENSKIMAP_SKI_AREAS_URL = "https://tiles.openskimap.org/geojson/ski_areas.geojson"
 
-private const val USER_AGENT = "WayWakeAndroid/4.1"
+private const val USER_AGENT = "WayWakeAndroid/4.2 (+https://github.com/badoderso/WayWake)"
 private const val CONNECT_TIMEOUT_MS = 25_000
 private const val READ_TIMEOUT_MS = 25_000
 private const val MAX_DECOMPRESSED_BYTES = 35L * 1024 * 1024 // 35 MB safety limit

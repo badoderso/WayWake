@@ -47,7 +47,7 @@ object AppUpdater {
     private const val CHECK_TIMEOUT_MS = 8_000L
     private const val MAX_RELEASE_RESPONSE_BYTES = 256 * 1024
     private const val MAX_REDIRECTS = 5
-    private const val USER_AGENT = "WayWake-Update-Checker/4.0"
+    private const val USER_AGENT = "WayWake-Update-Checker/4.2 (+https://github.com/badoderso/WayWake)"
 
     private val repoSlugRegex = Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
     private val sha256Regex = Regex(
